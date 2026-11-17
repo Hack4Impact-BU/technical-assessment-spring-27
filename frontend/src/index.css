@@ -1,0 +1,37 @@
+/* index.css — global styles applied to the whole app.
+   We'll build the real design system (MBTA colors, fonts, dark mode) in M1.
+   For now: a clean reset and a centered placeholder. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box; /* width includes padding + border, so layouts are predictable */
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  background: #f7f7f8;
+  color: #1a1a1a;
+}
+
+.placeholder {
+  min-height: 100vh; /* fill the whole screen height */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 16px;
+}
+
+.placeholder h1 {
+  font-size: 3rem;
+  margin: 0 0 8px;
+  color: #da291c; /* MBTA Red Line red, a preview of M1 */
+}
+
+.status {
+  font-family: monospace;
+  opacity: 0.7;
+}
