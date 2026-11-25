@@ -1,22 +1,56 @@
-// App.tsx — the root component. Everything the user sees starts here.
-// For M0 it's a simple placeholder that proves two things work:
-//   1. React is rendering (you see the page)
-//   2. Our environment variable (the MBTA API key) is being read
+// App.tsx — wires everything together:
+//   ThemeProvider   → light/dark theme for the whole app
+//   TransitProvider → shared live MBTA data + filters
+//   BrowserRouter   → client-side routing (URL changes without page reloads = SPA)
+//
+// Every route sits inside <Layout>, which renders the header/nav/filters and an <Outlet/>
+// where the matching page appears.
 
-// import.meta.env is how Vite exposes environment variables to the browser.
-// Only variables starting with "VITE_" are exposed (a safety feature so
-// server-only secrets don't accidentally leak into the frontend bundle).
-const apiKeyLoaded = Boolean(import.meta.env.VITE_MBTA_API_KEY)
+import { lazy, Suspense, type ReactNode } from 'react'
+import { BrowserRouter, Link, Route, Routes } from 'react-router-dom'
+import { Layout } from './components/Layout'
+import { ThemeProvider } from './context/ThemeProvider'
+import { TransitProvider } from './context/TransitProvider'
+
+// Code splitting: lazy() loads each page's code only when you first visit it.
+// The map library (Leaflet) and chart library (Recharts) are big, so a visitor who
+// only opens Alerts never downloads them. .then(m => ({ default: … })) adapts our
+// named exports to the default export that lazy() expects.
+const MapPage = lazy(() => import('./pages/MapPage').then((m) => ({ default: m.MapPage })))
+const AlertsPage = lazy(() => import('./pages/AlertsPage').then((m) => ({ default: m.AlertsPage })))
+const AnalyticsPage = lazy(() => import('./pages/AnalyticsPage').then((m) => ({ default: m.AnalyticsPage })))
+const CommutePage = lazy(() => import('./pages/CommutePage').then((m) => ({ default: m.CommutePage })))
+
+/** While a lazy page's code downloads, <Suspense> shows this fallback. */
+function Page({ children }: { children: ReactNode }) {
+  return <Suspense fallback={<p className="empty">Loading…</p>}>{children}</Suspense>
+}
+
+function NotFound() {
+  return (
+    <p className="empty card">
+      This stop doesn't exist (much like reliable Green Line service). <Link to="/">Back to the map →</Link>
+    </p>
+  )
+}
 
 function App() {
   return (
-    <main className="placeholder">
-      <h1>Chaos Meter</h1>
-      <p>Live Boston transit, brought to you by the MBTA V3 API.</p>
-      <p className="status">
-        MBTA API key: {apiKeyLoaded ? 'loaded ✅' : 'missing ❌ (add it to .env.local)'}
-      </p>
-    </main>
+    <ThemeProvider>
+      <TransitProvider>
+        <BrowserRouter>
+          <Routes>
+            <Route element={<Layout />}>
+              <Route index element={<Page><MapPage /></Page>} />
+              <Route path="alerts" element={<Page><AlertsPage /></Page>} />
+              <Route path="analytics" element={<Page><AnalyticsPage /></Page>} />
+              <Route path="commute" element={<Page><CommutePage /></Page>} />
+              <Route path="*" element={<NotFound />} />
+            </Route>
+          </Routes>
+        </BrowserRouter>
+      </TransitProvider>
+    </ThemeProvider>
   )
 }
 
