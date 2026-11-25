@@ -1,28 +1,25 @@
-// Header.tsx — logo, catchy title + description, overall system chaos, and the theme toggle.
+// Header.tsx — logo, catchy title + description, overall "system chaos", and the theme toggle.
 
-import { useMemo } from 'react'
-import { useTheme } from '../context/theme'
 import { useTransit } from '../context/transit'
+import { useTheme } from '../hooks/useTheme'
 import { chaosLevel, chaosScore } from '../lib/chaos'
 import { LINES } from '../lib/lines'
-import { MoonIcon, SunIcon } from './Icons'
+import { Icon } from './Icons'
+
+const RAIL_LINES = LINES.filter((l) => l.id !== 'Bus')
 
 export function Header() {
   const { theme, toggleTheme } = useTheme()
   const { alerts } = useTransit()
 
-  // "System chaos" = average chaos score across the rail lines (buses excluded).
-  const systemScore = useMemo(() => {
-    const rail = LINES.filter((l) => l.id !== 'Bus')
-    const total = rail.reduce((sum, l) => sum + chaosScore(alerts, l.id), 0)
-    return Math.round(total / rail.length)
-  }, [alerts])
+  // System chaos = average Chaos Score across all rail lines.
+  const systemScore = Math.round(RAIL_LINES.reduce((sum, l) => sum + chaosScore(alerts, l.id), 0) / RAIL_LINES.length)
   const level = chaosLevel(systemScore)
 
   return (
     <header className="header">
       <div className="brand">
-        <img className="brand-logo" src="/favicon.svg" alt="" width={44} height={44} />
+        <img className="brand-logo" src="/favicon.svg" alt="" width={48} height={48} />
         <div>
           <h1 className="brand-title">Chaos Meter</h1>
           <p className="brand-tagline">
@@ -38,13 +35,8 @@ export function Header() {
             {systemScore} · {level.label}
           </span>
         </div>
-        <button
-          className="icon-button"
-          onClick={toggleTheme}
-          aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
-          title="Toggle theme"
-        >
-          {theme === 'light' ? <MoonIcon /> : <SunIcon />}
+        <button className="icon-button" onClick={toggleTheme} aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}>
+          <Icon name={theme === 'light' ? 'moon' : 'sun'} />
         </button>
       </div>
     </header>

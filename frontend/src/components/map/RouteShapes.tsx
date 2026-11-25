@@ -1,8 +1,6 @@
-// RouteShapes.tsx — draws the real track/route lines (from the /shapes endpoint) under the vehicles.
-//
-// The API sends each shape as an "encoded polyline": a compact text format (invented by Google)
-// that packs hundreds of lat/lng points into one short string. @mapbox/polyline decodes it
-// back into [[lat, lng], [lat, lng], …], which Leaflet's <Polyline> can draw.
+// RouteShapes.tsx — draws the real route lines (from /shapes) underneath the vehicles.
+// The API sends each line as an "encoded polyline": hundreds of lat/lng points packed into one short
+// string. @mapbox/polyline decodes it back into [[lat, lng], …] for Leaflet's <Polyline>.
 
 import polyline from '@mapbox/polyline'
 import type { LatLngTuple } from 'leaflet'
@@ -11,63 +9,44 @@ import { Polyline } from 'react-leaflet'
 import { fetchShapes } from '../../api/mbta'
 import { LINE_BY_ID, LINE_ROUTE_IDS, type LineId } from '../../lib/lines'
 
-type RailLine = Exclude<LineId, 'Bus'>
+type RailLine = keyof typeof LINE_ROUTE_IDS // every line except Bus
 type Paths = LatLngTuple[][]
 
-// Module-level cache: survives switching tabs, so each line's shapes are downloaded only once.
-// We store the Promise itself, so two requests for the same line at the same time share one fetch.
-const shapeCache = new Map<RailLine, Promise<Paths>>()
+// Module-level cache (outside the component), so it survives switching tabs: each line downloads once.
+// We cache the Promise itself, so two requests for the same line at once share one fetch.
+const cache = new Map<RailLine, Promise<Paths>>()
 
 function loadShapes(line: RailLine): Promise<Paths> {
-  let promise = shapeCache.get(line)
-  if (!promise) {
-    promise = fetchShapes(LINE_ROUTE_IDS[line]).then((shapes) =>
-      shapes.map((s) => polyline.decode(s.polyline) as LatLngTuple[]),
-    )
-    promise.catch(() => shapeCache.delete(line)) // failed → allow a retry later
-    shapeCache.set(line, promise)
+  if (!cache.has(line)) {
+    const promise = fetchShapes(LINE_ROUTE_IDS[line]).then((encoded) => encoded.map((p) => polyline.decode(p) as LatLngTuple[]))
+    promise.catch(() => cache.delete(line)) // failed → allow a retry next time
+    cache.set(line, promise)
   }
-  return promise
+  return cache.get(line)!
 }
 
 export function RouteShapes({ lines }: { lines: LineId[] }) {
   const [paths, setPaths] = useState<Partial<Record<RailLine, Paths>>>({})
   const railLines = lines.filter((l): l is RailLine => l !== 'Bus')
-  // railLines is a new array every render; a string only changes when the selection really changes,
-  // so we use it as the effect dependency.
-  const railKey = railLines.join(',')
+  const key = railLines.join(',') // a string only changes when the selection really changes
 
   useEffect(() => {
-    let cancelled = false
-    const wanted = railKey ? (railKey.split(',') as RailLine[]) : []
-    for (const line of wanted) {
-      loadShapes(line)
-        .then((p) => {
-          if (!cancelled) setPaths((prev) => (prev[line] ? prev : { ...prev, [line]: p }))
-        })
-        .catch(() => undefined)
+    let active = true
+    for (const line of key.split(',').filter(Boolean) as RailLine[]) {
+      loadShapes(line).then((p) => active && setPaths((prev) => ({ ...prev, [line]: p })), () => {})
     }
     return () => {
-      cancelled = true
+      active = false
     }
-  }, [railKey])
+  }, [key])
 
-  return (
-    <>
-      {railLines.flatMap((line) =>
-        (paths[line] ?? []).map((positions, i) => (
-          <Polyline
-            key={`${line}-${i}`}
-            positions={positions}
-            pathOptions={{
-              color: LINE_BY_ID[line].color,
-              weight: line === 'CommuterRail' ? 3 : 5,
-              opacity: 0.55,
-              interactive: false, // clicks go through to the map, not the line
-            }}
-          />
-        )),
-      )}
-    </>
+  return railLines.flatMap((line) =>
+    (paths[line] ?? []).map((positions, i) => (
+      <Polyline
+        key={`${line}-${i}`}
+        positions={positions}
+        pathOptions={{ color: LINE_BY_ID[line].color, weight: line === 'CommuterRail' ? 3 : 5, opacity: 0.6, interactive: false }}
+      />
+    )),
   )
 }

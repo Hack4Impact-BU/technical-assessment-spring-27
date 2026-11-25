@@ -1,6 +1,9 @@
-// transit.ts — the shared "transit data" context + its hook.
-// Every page (map, alerts, analytics, commute) reads live data and filters from here,
-// so switching tabs never refetches and the filters you pick stay applied everywhere.
+// transit.ts — the shared "transit data" context and the hook to read it.
+//
+// React Context shares a value with ANY component inside its Provider, without passing props
+// through every layer ("prop drilling"). Every page reads live data and filters from here,
+// so switching tabs never refetches and the filters you pick apply everywhere.
+// (The Provider component lives in TransitProvider.tsx.)
 
 import { createContext, useContext } from 'react'
 import type { Alert, Route, Vehicle } from '../api/types'
@@ -8,8 +11,7 @@ import type { FeedMode } from '../hooks/useVehicles'
 import type { LineId } from '../lib/lines'
 
 export interface TransitValue {
-  // data
-  routes: Record<string, Route> // lookup by route id
+  routes: Record<string, Route> // lookup by route id: routes["Red"]
   vehicles: Vehicle[] // every vehicle
   visibleVehicles: Vehicle[] // after line filter + search
   alerts: Alert[] // every active alert
@@ -17,19 +19,17 @@ export interface TransitValue {
   loading: boolean
   errors: string[]
 
-  // filters
   selectedLines: LineId[]
-  toggleLine: (line: LineId) => void
+  setSelectedLines: (lines: LineId[]) => void
   search: string
   setSearch: (value: string) => void
 
-  // live updates
   live: boolean
   setLive: (value: boolean) => void
   feedMode: FeedMode
   lastUpdated: Date | null
   refresh: () => void
-  refreshToken: number // increases on every Refresh click; other hooks can watch it
+  refreshToken: number // goes up on every Refresh click; other data hooks can watch it
 }
 
 export const TransitContext = createContext<TransitValue | null>(null)

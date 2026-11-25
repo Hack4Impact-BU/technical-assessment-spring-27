@@ -1,29 +1,28 @@
 // Navbar.tsx — switches between the four views WITHOUT reloading the page.
-// <NavLink> (from React Router) changes the URL using the browser's History API and
-// tells React to render a different page. It also adds class "active" to the current tab.
-// On phones, CSS turns this into a fixed bottom tab bar.
+// <NavLink> (React Router) changes the URL with the browser's History API, React Router renders the
+// matching page, and NavLink adds class "active" to the current tab. On phones, CSS turns this
+// into a fixed bottom tab bar.
 
 import { NavLink } from 'react-router-dom'
 import { useTransit } from '../context/transit'
-import { AlertIcon, ChartIcon, MapIcon, StarIcon } from './Icons'
+import { Icon } from './Icons'
+
+const TABS = [
+  { to: '/', label: 'Live Map', icon: 'map' },
+  { to: '/alerts', label: 'Alerts', icon: 'alert' },
+  { to: '/analytics', label: 'Analytics', icon: 'chart' },
+  { to: '/commute', label: 'My Commute', icon: 'star' },
+] as const // "as const" keeps the icon names as exact strings so they type-check against Icon
 
 export function Navbar() {
   const { visibleAlerts } = useTransit()
-
-  const tabs = [
-    { to: '/', label: 'Live Map', icon: <MapIcon /> },
-    { to: '/alerts', label: 'Alerts', icon: <AlertIcon />, badge: visibleAlerts.length },
-    { to: '/analytics', label: 'Analytics', icon: <ChartIcon /> },
-    { to: '/commute', label: 'My Commute', icon: <StarIcon /> },
-  ]
-
   return (
     <nav className="navbar" aria-label="Views">
-      {tabs.map((tab) => (
+      {TABS.map((tab) => (
         <NavLink key={tab.to} to={tab.to} end className="nav-tab">
-          {tab.icon}
+          <Icon name={tab.icon} />
           <span>{tab.label}</span>
-          {tab.badge ? <span className="nav-badge">{tab.badge}</span> : null}
+          {tab.to === '/alerts' && visibleAlerts.length > 0 && <span className="nav-badge">{visibleAlerts.length}</span>}
         </NavLink>
       ))}
     </nav>

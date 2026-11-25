@@ -14,12 +14,12 @@ Built for the Hack4Impact BU Impact Team Spring 2027 technical assessment.
 |---|---|
 | **Live Map** | React Leaflet map of Greater Boston. Real route lines from `/shapes`, vehicles colored by line and rotated by bearing, sliding smoothly between updates. Click a vehicle for its route, direction, destination, status, next stop and speed. |
 | **Alerts** | Every active alert with severity badges, affected lines, and expandable details. Sort by severity, type, or recency. Turns into cards on phones. |
-| **Analytics** | The **Chaos Meter**: a 0–100 gauge per line. Also bar charts of active vehicles per line, alerts by type, and what vehicles are doing (stopped / arriving / moving). |
+| **Analytics** | The **Chaos Meter**: a 0–100 gauge per line plus the most chaotic line right now. Bar charts of active vehicles per line and alerts by type. |
 | **My Commute** | Save up to 6 stations (stored in `localStorage`) and watch live arrival countdowns. One-tap quick picks for BU stops. |
 
 Also included:
 - **"Is the Green Line down?"** banner, computed live from Green Line alerts.
-- **Line filter chips + search**, shared across every view.
+- **Line filter chips (with live vehicle counts) + Clear/Reset + search**, shared across every view.
 - **Refresh button + Live toggle.** Live mode streams vehicles over **Server-Sent Events** when an API key is present and falls back to polling every 15 s without one.
 - **Light/dark theme** that follows your OS by default and remembers your choice.
 - **Responsive**: phones get a native-style bottom tab bar, scrollable chips, and card layouts.
@@ -55,9 +55,9 @@ Also included:
 src/
 ├── api/          mbta.ts (every API call + data conversion), types.ts (data shapes)
 ├── lib/          lines.ts (MBTA lines & colors), chaos.ts (score formula), format.ts (text helpers)
-├── context/      ThemeProvider + TransitProvider (shared state) and their hooks
-├── hooks/        useVehicles (SSE/polling), usePolledResource, useSavedStations, useNow
-├── components/   Layout, Header, Navbar, FilterBar, GreenLineBanner, ChaosGauge, LinePill, Icons, map/*
+├── context/      transit.ts (context + useTransit hook), TransitProvider.tsx (shared live data + filters)
+├── hooks/        useVehicles (SSE/polling), usePolledResource, useSavedStations, useTheme, useNow
+├── components/   Layout, Header, Navbar, Controls, GreenLineBanner, ChaosGauge, LinePill, Icons, map/*
 ├── pages/        MapPage, AlertsPage, AnalyticsPage, CommutePage
 ├── App.tsx       providers + routes
 └── index.css     design system (tokens, themes, layout, responsive)
