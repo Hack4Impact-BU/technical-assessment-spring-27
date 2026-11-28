@@ -768,6 +768,28 @@
     color: #F87171;
 }
 
+/* Group the Live Map toggle controls */
+.refresh-toggles {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    margin-left: auto;
+}
+
+/* Keep toggle labels consistently aligned */
+.refresh-toggles .auto-refresh-control {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+}
+
+/* Prevent toggles from shrinking */
+.refresh-toggles .refresh-toggle {
+    flex-shrink: 0;
+    margin: 0;
+}
+
 /* Responsive refresh controls */
 @media (max-width: 600px) {
     .refresh-panel {
@@ -788,7 +810,7 @@
         align-items: flex-start;
         font-size: 11px;
     }
-    
+
     .map-display-controls {
         gap: 12px;
         flex-wrap: wrap;
@@ -801,6 +823,20 @@
     .shape-status,
     .shape-error {
         font-size: 11px;
+    }
+
+    /* Arrange Live Map toggles on a separate row */
+    .refresh-toggles {
+        width: 100%;
+        margin-left: 0;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    /* Reduce toggle label size on mobile */
+    .refresh-toggles .auto-refresh-control {
+        font-size: 12px;
+        gap: 8px;
     }
 }
 

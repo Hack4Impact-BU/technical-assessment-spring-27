@@ -587,36 +587,39 @@ export default function LiveMap() {
                         {refreshing ? "Refreshing..." : "Refresh Now"}
                     </button>
 
-                    {/* Automatic refresh toggle */}
-                    <label className="auto-refresh-control">
+                    {/* Group both map toggles together */}
+                    <div className="refresh-toggles">
 
-                        <input
-                            type="checkbox"
-                            className="refresh-toggle"
-                            checked={autoRefresh}
-                            onChange={(event) =>
-                                setAutoRefresh(event.target.checked)
-                            }
-                        />
+                        {/* Automatic refresh toggle */}
+                        <label className="auto-refresh-control">
 
-                        <span>Auto-refresh</span>
+                            <input
+                                type="checkbox"
+                                className="refresh-toggle"
+                                checked={autoRefresh}
+                                onChange={(event) =>
+                                    setAutoRefresh(event.target.checked)
+                                }
+                            />
 
-                    </label>
+                            <span>Auto-refresh</span>
 
-                    {/* Toggle geographic route paths */}
-                    <label className="auto-route-path-control">
-                        <input
-                            type="checkbox"
-                            className="refresh-toggle"
-                            checked={showRoutePaths}
-                            onChange={(event) =>
-                                setShowRoutePaths(event.target.checked)
-                            }
-                        />
+                        </label>
 
-                        <span>Route Paths</span>
-                    </label>
+                        {/* Toggle geographic route paths */}
+                        <label className="auto-refresh-control">
+                            <input
+                                type="checkbox"
+                                className="refresh-toggle"
+                                checked={showRoutePaths}
+                                onChange={(event) =>
+                                    setShowRoutePaths(event.target.checked)
+                                }
+                            />
 
+                            <span>Route Paths</span>
+                        </label>
+                    </div>
                 </div>
 
                 {/* Refresh information */}
