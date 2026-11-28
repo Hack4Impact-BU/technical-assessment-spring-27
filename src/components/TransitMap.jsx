@@ -195,8 +195,8 @@ export default function TransitMap({
                         positions={shape.positions}
                         pathOptions={{
                             color: shape.color,
-                            weight: 4,
-                            opacity: 0.65,
+                            weight: shape.category === "ferry" ? 2.5 : 4,
+                            opacity: shape.category === "ferry" ? 0.8 : 0.65,
                             lineCap: "round",
                             lineJoin: "round"
                         }}

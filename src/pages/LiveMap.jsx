@@ -1,6 +1,7 @@
 import {
     useState,
     useEffect,
+    useMemo,
     useCallback,
     useRef
 } from "react";
@@ -23,16 +24,12 @@ import {
 // Refresh vehicle data every 15 seconds
 const REFRESH_INTERVAL = 15000;
 
-// Subway routes supported by the route geometry overlay
-const SHAPE_ROUTES = [
-    { id: "Red", category: "red" },
-    { id: "Mattapan", category: "red" },
-    { id: "Orange", category: "orange" },
-    { id: "Blue", category: "blue" },
-    { id: "Green-B", category: "green" },
-    { id: "Green-C", category: "green" },
-    { id: "Green-D", category: "green" },
-    { id: "Green-E", category: "green" }
+// Transit categories whose paths are displayed by default
+const DEFAULT_SHAPE_CATEGORIES = [
+    "red",
+    "orange",
+    "blue",
+    "green"
 ];
 
 // Determine whether a route matches the user's search query
@@ -426,6 +423,56 @@ export default function LiveMap() {
     // Limit dropdown suggestions to keep the interface manageable
     const routeSuggestions = matchingRoutes.slice(0, 10);
 
+    // Determine which routes should have visible paths
+    const shapeRoutes = useMemo(() => {
+
+        // If a specific route is selected, only display that route
+        if (selectedRouteId) {
+            const route = routes.find(
+                (route) => route.id === selectedRouteId
+            );
+
+            if (!route) {
+                return [];
+            }
+
+            return [{
+                id: route.id,
+                category: getTransitCategory(route)
+            }];
+        }
+
+        // Use subway categories when all transit categories are selected
+        const categories =
+            selectedCategories.length === TRANSIT_CATEGORIES.length
+                ? DEFAULT_SHAPE_CATEGORIES
+                : selectedCategories;
+
+        return routes
+            .map((route) => ({
+                id: route.id,
+                category: getTransitCategory(route)
+            }))
+            .filter((route) =>
+                route.category !== "bus" &&
+                categories.includes(route.category)
+            );
+
+    }, [routes, selectedRouteId, selectedCategories]);
+
+    // Only display shapes belonging to the current route selection
+    const visibleRouteShapes = useMemo(() => {
+
+        const visibleRouteIds = new Set(
+            shapeRoutes.map((route) => route.id)
+        );
+
+        return routeShapes.filter((shape) =>
+            visibleRouteIds.has(shape.routeId)
+        );
+
+    }, [routeShapes, shapeRoutes]);
+
     // Fetch route geometry when the route paths overlay is enabled
     useEffect(() => {
 
@@ -445,7 +492,7 @@ export default function LiveMap() {
 
                 // Retrieve the shapes for each supported route
                 const results = await Promise.all(
-                    SHAPE_ROUTES.map(async (route) => {
+                    shapeRoutes.map(async (route) => {
 
                         // Reuse previously retrieved route geometry
                         if (cache.has(route.id)) {
@@ -515,7 +562,14 @@ export default function LiveMap() {
             clearTimeout(timeoutId);
         };
 
-    }, [showRoutePaths]);
+    }, [showRoutePaths, shapeRoutes]);
+
+    // Determine whether the user must select a specific bus route
+    const showBusShapeHint =
+        showRoutePaths &&
+        selectedCategories.includes("bus") &&
+        selectedCategories.length === 1 &&
+        !selectedRouteId;
 
     return (
         <section className="page">
@@ -699,12 +753,19 @@ export default function LiveMap() {
                 </p>
             )}
 
+            {showBusShapeHint && (
+                <div className="route-shape-hint" role="status">
+                    Select a specific bus route using Search Routes
+                    to display its path on the map.
+                </div>
+            )}
+
             {!loading && (
                 <div className="map-wrapper">
                     <TransitMap
                         vehicles={filteredVehicles}
                         included={included}
-                        routeShapes={showRoutePaths ? routeShapes : []}
+                        routeShapes={showRoutePaths ? visibleRouteShapes : []}
                     />
                 </div>
             )}
