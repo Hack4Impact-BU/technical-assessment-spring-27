@@ -182,3 +182,140 @@
     border-right-color: var(--border);
   }
 }
+
+/* Boston Transit Chaos Meter styling */
+h1 {
+  color: #F1F5F9;
+}
+.red-button {
+  background-color: #da2913;
+  color: white;
+  border: 1px solid #64748B;
+  border-radius: 8px;
+  padding: 8px 14px;
+  margin: 4px;
+}
+.blue-button {
+  background-color: #003DA5;
+  color: white;
+  border: 1px solid #64748B;
+  border-radius: 8px;
+  padding: 8px 14px;
+  margin: 4px;
+}
+.orange-button {
+  background-color: #ED8B00;
+  color: white;
+  border: 1px solid #64748B;
+  border-radius: 8px;
+  padding: 8px 14px;
+  margin: 4px;
+}
+.green-button {
+  background-color: #00843D;
+  color: white;
+  border: 1px solid #64748B;
+  border-radius: 8px;
+  padding: 8px 14px;
+  margin: 4px;  
+}
+.all-routes-button {
+  background-color: #475569;
+  color: white;
+  border: 1px solid #64748B;
+  border-radius: 8px;
+  padding: 8px 14px;
+  margin: 4px;
+}
+
+.dashboard-header {
+  text-align: center;
+  padding: 20px 30px;
+}
+
+.route-card,
+.moving-card,
+.stopped-card,
+.stat-card {
+  background-color: #202936;
+  padding: 20px;
+  border-radius: 12px;
+  text-align: center;
+  flex: 1;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.moving-card h2,
+.stopped-card h2,
+.stat-card h2 {
+    font-size: 30px;
+    font-weight: 700;
+}
+
+.stats-container {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+}
+
+.route-name {
+    font-size: 30px;
+    font-weight: 700;
+    text-align: center;
+}
+.tab-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: -10px;
+  margin-bottom: 20px;
+}
+.tab-buttons button {
+  padding: 12px 24px;
+  border-radius: 10px;
+  border: none;
+}
+.tab-active {
+  background-color: #155B80;
+}
+.tab-inactive {
+  background-color: #202936;
+  color: #94A3B8;
+}
+
+.refresh-button {
+  background-color: #202936;
+  color: white;
+  border-radius: 8px;
+  padding: 6px 14px;
+  border: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+@media (max-width: 768px) {
+    .stats-container {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .stats-container > * {
+        min-width: 0;
+        width: 100%;
+        box-sizing: border-box;
+    }
+    .leaflet-container {
+    height: 450px;
+    width: 100%;
+    }
+}
+.dashboard-description {
+    color: #94A3B8;
+    font-size: 16px;
+    line-height: 1.6;
+    text-align: center;
+    max-width: 650px;
+    margin: 12px auto 28px;
+    padding: 0 16px;
+}
