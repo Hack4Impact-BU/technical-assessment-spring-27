@@ -83,6 +83,9 @@ requirement (10).
   Lifecycle names: Planning -> Waiting -> Boarding ->
   Onboard -> (Transferring) -> Completed. Transfers are architecturally
   allowed for later; single-route journeys come first.
+  Built November 28 (DEC-065): a saved commute can change trains up to
+  twice, with the connection worked out from the MBTA's predictions;
+  the Waiting, Onboard and Transferring states remain future work.
 
 ======================================================================
 4. FAILURE AND EDGE CASES
@@ -148,6 +151,7 @@ requirement (10).
   Automatic boarding detection              [DEFERRED] later
   Background push delivery                  [DEFERRED] later, needs
                                             feasibility testing
+  Changes of train in a saved commute       [BUILT] DEC-065, up to two
   Full journey planner                      [DEFERRED] future
 
   Smallest useful version for delivery (00 Sprint 4) [PROPOSED]:
