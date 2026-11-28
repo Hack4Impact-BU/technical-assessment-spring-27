@@ -6,6 +6,7 @@ import {
     CircleMarker,
     Polyline,
     Popup,
+    Pane,
     useMap,
     useMapEvents
 } from "react-leaflet";
@@ -189,20 +190,22 @@ export default function TransitMap({
                 />
 
                 {/* Display geographic route paths */}
-                {routeShapes.map((shape) => (
-                    <Polyline
-                        key={`${shape.routeId}-${shape.id}`}
-                        positions={shape.positions}
-                        pathOptions={{
-                            color: shape.color,
-                            weight: shape.category === "ferry" ? 2.5 : 4,
-                            opacity: shape.category === "ferry" ? 0.8 : 0.65,
-                            lineCap: "round",
-                            lineJoin: "round"
-                        }}
-                        interactive={false}
-                    />
-                ))}
+                <Pane name="route-paths" style={{ zIndex: 350 }}>
+                    {routeShapes.map((shape) => (
+                        <Polyline
+                            key={`${shape.routeId}-${shape.id}`}
+                            positions={shape.positions}
+                            pathOptions={{
+                                color: shape.color,
+                                weight: shape.category === "ferry" ? 2.5 : 4,
+                                opacity: shape.category === "ferry" ? 0.8 : 0.65,
+                                lineCap: "round",
+                                lineJoin: "round"
+                            }}
+                            interactive={false}
+                        />
+                    ))}
+                </Pane>
 
                 {/* Render a marker for each vehicle */}
                 {vehicles.map((vehicle) => {
