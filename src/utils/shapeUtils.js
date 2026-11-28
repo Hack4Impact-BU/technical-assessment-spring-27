@@ -19,3 +19,16 @@ export function getDecodedShapes(shapes = []) {
         positions: decodeShape(shape.attributes?.polyline)
     })).filter((shape) => shape.positions.length >= 2);
 }
+
+// Prefer canonical shapes to reduce overlapping route geometry
+export function getPreferredShapes(shapes = []) {
+
+    const canonicalShapes = shapes.filter((shape) =>
+        shape.id.startsWith("canonical-")
+    );
+
+    // Use all available shapes if canonical shapes are unavailable
+    return canonicalShapes.length > 0
+        ? canonicalShapes
+        : shapes;
+}

@@ -4,6 +4,7 @@ import {
     MapContainer,
     TileLayer,
     CircleMarker,
+    Polyline,
     Popup,
     useMap,
     useMapEvents
@@ -157,7 +158,8 @@ function MapLegend() {
 
 export default function TransitMap({
     vehicles = [],
-    included = []
+    included = [],
+    routeShapes = []
 }) {
 
     // Create lookup objects for routes and stops
@@ -185,6 +187,22 @@ export default function TransitMap({
                     attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
                     url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
                 />
+
+                {/* Display geographic route paths */}
+                {routeShapes.map((shape) => (
+                    <Polyline
+                        key={`${shape.routeId}-${shape.id}`}
+                        positions={shape.positions}
+                        pathOptions={{
+                            color: shape.color,
+                            weight: 4,
+                            opacity: 0.65,
+                            lineCap: "round",
+                            lineJoin: "round"
+                        }}
+                        interactive={false}
+                    />
+                ))}
 
                 {/* Render a marker for each vehicle */}
                 {vehicles.map((vehicle) => {

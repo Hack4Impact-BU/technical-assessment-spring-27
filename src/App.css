@@ -746,6 +746,28 @@
     font-size: 13px;
 }
 
+/* Group the Live Map display controls */
+.map-display-controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+/* Route geometry loading status */
+.shape-status {
+    margin: 0;
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+/* Route geometry error message */
+.shape-error {
+    margin: 0;
+    font-size: 13px;
+    color: #F87171;
+}
+
 /* Responsive refresh controls */
 @media (max-width: 600px) {
     .refresh-panel {
@@ -764,6 +786,20 @@
     .refresh-information {
         flex-direction: column;
         align-items: flex-start;
+        font-size: 11px;
+    }
+    
+    .map-display-controls {
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .map-display-controls .auto-refresh-control {
+        font-size: 12px;
+    }
+
+    .shape-status,
+    .shape-error {
         font-size: 11px;
     }
 }

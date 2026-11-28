@@ -6,8 +6,8 @@ import {
 } from "react";
 import {
     fetchVehicles,
-    fetchRoutes
-    //fetchShapes
+    fetchRoutes,
+    fetchShapes
 } from "../services/mbtaApi";
 import TransitMap from "../components/TransitMap.jsx";
 import TransitFilters from "../components/TransitFilters";
@@ -15,10 +15,25 @@ import {
     TRANSIT_CATEGORIES,
     getTransitCategory
 } from "../utils/transitUtils";
-//import { getDecodedShapes } from "../utils/shapeUtils";
+import {
+    getDecodedShapes,
+    getPreferredShapes
+} from "../utils/shapeUtils";
 
 // Refresh vehicle data every 15 seconds
 const REFRESH_INTERVAL = 15000;
+
+// Subway routes supported by the route geometry overlay
+const SHAPE_ROUTES = [
+    { id: "Red", category: "red" },
+    { id: "Mattapan", category: "red" },
+    { id: "Orange", category: "orange" },
+    { id: "Blue", category: "blue" },
+    { id: "Green-B", category: "green" },
+    { id: "Green-C", category: "green" },
+    { id: "Green-D", category: "green" },
+    { id: "Green-E", category: "green" }
+];
 
 // Determine whether a route matches the user's search query
 function matchesRouteSearch(route, routeId, query) {
@@ -131,6 +146,19 @@ export default function LiveMap() {
 
     // Track the active request to prevent overlapping requests
     const activeRequest = useRef(null);
+
+    // Control the visibility of route paths
+    const [showRoutePaths, setShowRoutePaths] = useState(false);
+
+    // Store decoded route geometry
+    const [routeShapes, setRouteShapes] = useState([]);
+
+    // Track route geometry loading and errors
+    const [shapesLoading, setShapesLoading] = useState(false);
+    const [shapesError, setShapesError] = useState(null);
+
+    // Cache route geometry to avoid redundant API requests
+    const shapeCache = useRef(new Map());
 
    // Retrieve the latest vehicle, route, and stop information
     const loadVehicles = useCallback(async () => {
@@ -398,6 +426,97 @@ export default function LiveMap() {
     // Limit dropdown suggestions to keep the interface manageable
     const routeSuggestions = matchingRoutes.slice(0, 10);
 
+    // Fetch route geometry when the route paths overlay is enabled
+    useEffect(() => {
+
+        if (!showRoutePaths) {
+            return;
+        }
+
+        let cancelled = false;
+        const cache = shapeCache.current;
+
+        async function loadRouteShapes() {
+
+            setShapesLoading(true);
+            setShapesError(null);
+
+            try {
+
+                // Retrieve the shapes for each supported route
+                const results = await Promise.all(
+                    SHAPE_ROUTES.map(async (route) => {
+
+                        // Reuse previously retrieved route geometry
+                        if (cache.has(route.id)) {
+                            return cache.get(route.id);
+                        }
+
+                        // Fetch shapes for the current route
+                        const response = await fetchShapes({
+                            "filter[route]": route.id
+                        });
+
+                        // Prefer canonical shapes when available
+                        const preferredShapes = getPreferredShapes(
+                            response.data
+                        );
+
+                        // Decode the geographic coordinates
+                        const decodedShapes = getDecodedShapes(
+                            preferredShapes
+                        );
+
+                        // Retrieve the corresponding transit color
+                        const category = TRANSIT_CATEGORIES.find(
+                            (item) => item.id === route.category
+                        );
+
+                        // Associate each shape with its route and color
+                        const shapes = decodedShapes.map((shape) => ({
+                            ...shape,
+                            routeId: route.id,
+                            category: route.category,
+                            color: category?.color || "#64748B"
+                        }));
+
+                        // Cache the decoded route geometry
+                        cache.set(route.id, shapes);
+
+                        return shapes;
+                    })
+                );
+
+                if (!cancelled) {
+
+                    // Combine the arrays of shapes into one array
+                    setRouteShapes(results.flat());
+                }
+
+            } catch (err) {
+
+                if (!cancelled) {
+                    setShapesError(err.message);
+                }
+
+            } finally {
+
+                if (!cancelled) {
+                    setShapesLoading(false);
+                }
+            }
+        }
+
+        // Defer the initial request until after the effect
+        const timeoutId = setTimeout(loadRouteShapes, 0);
+
+        return () => {
+            cancelled = true;
+            clearTimeout(timeoutId);
+        };
+
+    }, [showRoutePaths]);
+
     return (
         <section className="page">
 
@@ -484,6 +603,20 @@ export default function LiveMap() {
 
                     </label>
 
+                    {/* Toggle geographic route paths */}
+                    <label className="auto-route-path-control">
+                        <input
+                            type="checkbox"
+                            className="refresh-toggle"
+                            checked={showRoutePaths}
+                            onChange={(event) =>
+                                setShowRoutePaths(event.target.checked)
+                            }
+                        />
+
+                        <span>Route Paths</span>
+                    </label>
+
                 </div>
 
                 {/* Refresh information */}
@@ -516,6 +649,20 @@ export default function LiveMap() {
                     </span>
 
                 </div>
+
+                {/* Display route geometry loading status */}
+                {showRoutePaths && shapesLoading && (
+                    <p className="shape-status" role="status">
+                        Loading route paths...
+                    </p>
+                )}
+
+                {/* Display route geometry errors independently */}
+                {showRoutePaths && shapesError && (
+                    <p className="shape-error" role="alert">
+                        Unable to load route paths: {shapesError}
+                    </p>
+                )}
 
             </div>
             {/* Transit line filters and route search */}
@@ -554,6 +701,7 @@ export default function LiveMap() {
                     <TransitMap
                         vehicles={filteredVehicles}
                         included={included}
+                        routeShapes={showRoutePaths ? routeShapes : []}
                     />
                 </div>
             )}
