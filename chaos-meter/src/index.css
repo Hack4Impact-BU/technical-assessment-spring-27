@@ -1,0 +1,9 @@
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+}
+
+.live-map {
+  height: 600px;
+  width: 100%;
+}

@@ -1,21 +1,25 @@
-import { useEffect } from "react";
-
-const API_KEY = import.meta.env.VITE_MBTA_API_KEY;
+import { useEffect, useState } from "react";
+import { getVehicles, type Vehicle } from "./api/mbta";
+import LiveMap from "./components/LiveMap";
 
 function App() {
-  useEffect(() => {
-    const params = new URLSearchParams({
-      "filter[route_type]": "0,1",   // 0 = light rail (Green), 1 = subway (Red/Orange/Blue)
-      include: "stop,route,trip",    // also return the related stop/route/trip data
-      api_key: API_KEY,
-    });
+  const [vehicles, setVehicles] = useState<Vehicle[]>([]);
+  const [error, setError] = useState<string | null>(null);
 
-    fetch(`https://api-v3.mbta.com/vehicles?${params}`)
-      .then((res) => res.json())
-      .then((json) => console.log(json));
+  useEffect(() => {
+    getVehicles()
+      .then(setVehicles)
+      .catch((err: Error) => setError(err.message));
   }, []);
 
-  return <h1>Chaos Meter</h1>;
+  return (
+    <main>
+      <h1>Chaos Meter</h1>
+      {error && <p>Couldn't load vehicle data: {error}</p>}
+      <p>{vehicles.length} vehicles live</p>
+      <LiveMap vehicles={vehicles} />
+    </main>
+  )
 }
 
 export default App;
