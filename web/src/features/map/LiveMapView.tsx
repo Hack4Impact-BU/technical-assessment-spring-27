@@ -4,6 +4,7 @@ import { MapContainer, TileLayer, ZoomControl, useMap, useMapEvents } from 'reac
 import { ErrorPanel, LoadingNotice, StaleBanner } from '../../components/FeedNotices'
 import { vehicleFreshness } from '../../domain/freshness'
 import { reachesDestination } from '../../domain/commute'
+import { legsOf } from '../../domain/commuteLegs'
 import { alertFocus, commuteFocus, endsBeforeDestination } from '../../domain/commuteRoute'
 import { getLine, routeColor, type LineId } from '../../domain/lines'
 import type { Vehicle } from '../../domain/vehicle'
@@ -39,6 +40,10 @@ export function LiveMapView() {
   const { commutes } = useSavedCommutes()
   const { data: network } = useNetwork()
   const commute = commuteId ? commutes.find((c) => c.id === commuteId) : undefined
+  const commuteLegs = useMemo(
+    () => (commute ? legsOf(commute).map((l) => l.commute) : null),
+    [commute],
+  )
   const alert = alertId ? alerts.find((a) => a.id === alertId) : undefined
   // An open commute rings its station on the map, as a selected station does.
   const ringedStation = stationId ?? commute?.stationId ?? null
@@ -49,8 +54,21 @@ export function LiveMapView() {
   const focus = useMemo(() => {
     if (!network) return null
     if (commute) {
-      const stretch = commuteFocus(network, commute)
-      return stretch ? { stretch, color: routeColor(commute.routeId) ?? '#1D2B44' } : null
+      // Each leg in its own line colour (one leg unless the commute changes trains).
+      const parts = legsOf(commute).map((l) => ({
+        stretch: commuteFocus(network, l.commute),
+        color: routeColor(l.commute.routeId) ?? '#1D2B44',
+      }))
+      if (parts.some((p) => !p.stretch)) return null
+      const stretch = {
+        paths: parts.flatMap((p) => p.stretch!.paths),
+        stationIds: new Set(parts.flatMap((p) => [...p.stretch!.stationIds])),
+      }
+      return {
+        stretch,
+        color: parts[0].color,
+        pathColors: parts.flatMap((p) => p.stretch!.paths.map(() => p.color)),
+      }
     }
     if (alert) {
       const stretch = alertFocus(network, alert)
@@ -88,14 +106,16 @@ export function LiveMapView() {
   const alertRoutes = alert ? new Set(alert.entities.map((e) => e.routeId)) : null
 
   // With a commute open, only the trains the rider could catch: its route, its direction,
-  // and (where the Red Line splits) its branch.
-  const shown = commute
-    ? vehicles.filter(
-        (v) =>
-          v.routeId === commute.routeId &&
-          (v.directionId === null || v.directionId === commute.directionId) &&
-          reachesDestination(v.headsign, commute) &&
-          !(network && endsBeforeDestination(network, commute, v.headsign)),
+  // and (where the Red Line splits) its branch; on every leg, if it changes trains.
+  const shown = commuteLegs
+    ? vehicles.filter((v) =>
+        commuteLegs.some(
+          (leg) =>
+            v.routeId === leg.routeId &&
+            (v.directionId === null || v.directionId === leg.directionId) &&
+            reachesDestination(v.headsign, leg) &&
+            !(network && endsBeforeDestination(network, leg, v.headsign)),
+        ),
       )
     : alertRoutes
       ? vehicles.filter((v) => alertRoutes.has(v.routeId))

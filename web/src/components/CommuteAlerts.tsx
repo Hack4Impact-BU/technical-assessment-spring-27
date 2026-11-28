@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
-import { alertRelevance } from '../domain/alertRelevance'
+import { journeyRelevance } from '../domain/alertRelevance'
 import type { Commute } from '../domain/commute'
+import { legsOf } from '../domain/commuteLegs'
 import { commuteFocus } from '../domain/commuteRoute'
 import { alertWhen, effectText } from '../domain/lineStatus'
 import { useLiveData } from '../hooks/liveData'
@@ -16,8 +17,13 @@ export function CommuteAlerts({ commute }: { commute: Commute }) {
   const { alerts, alertsState } = useLiveData()
   const { data: network } = useNetwork()
   const { selectAlert } = useViewParams()
-  const stretch = useMemo(
-    () => (network ? (commuteFocus(network, commute)?.stationIds ?? null) : null),
+  // Each leg with the stations it rides (one leg unless the commute changes trains).
+  const legs = useMemo(
+    () =>
+      legsOf(commute).map((l) => ({
+        commute: l.commute,
+        stretch: network ? (commuteFocus(network, l.commute)?.stationIds ?? null) : null,
+      })),
     [network, commute],
   )
 
@@ -34,7 +40,7 @@ export function CommuteAlerts({ commute }: { commute: Commute }) {
 
   const rated = alerts.map((alert) => ({
     alert,
-    relevance: alertRelevance(alert, commute, stretch),
+    relevance: journeyRelevance(alert, legs),
   }))
   const direct = rated.filter((r) => r.relevance === 'direct').map((r) => r.alert)
   const unknown = rated.filter((r) => r.relevance === 'unknown').map((r) => r.alert)

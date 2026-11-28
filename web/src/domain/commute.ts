@@ -14,7 +14,23 @@ import {
 } from './lines'
 
 // My Commute (Sprint 4, planning file 06): one saved stop and direction per commute,
-// with official departures and a "when to leave" recommendation.
+// with official departures and a "when to leave" recommendation. A commute may change
+// trains (DEC-065): then it is a chain of single-route legs (commuteLegs.ts).
+
+/**
+ * A change of train: the next leg boards where the previous one gets off, e.g. off the
+ * Red Line at Park Street, onto the Green Line B branch. The MBTA's transfer stations are
+ * one parent station for every line they serve, so the station itself is not stored.
+ */
+export interface Transfer {
+  routeId: string
+  directionId: 0 | 1
+  /** Where this leg gets off. Needed on every leg of a commute with changes. */
+  destinationId: string
+  destinationName: string
+  /** Minutes to get from one platform to the other. */
+  changeMin: number
+}
 
 /** A commute saved on this device. No account, nothing sent anywhere (09 privacy). */
 export interface Commute {
@@ -34,6 +50,8 @@ export interface Commute {
   walkMin: number
   /** Extra minutes of safety margin. */
   bufferMin: number
+  /** Changes of train after the first leg, in order. Missing or empty: one route. */
+  transfers?: Transfer[]
 }
 
 export const STORAGE_KEY = 'enroute.commutes.v1'
@@ -41,6 +59,10 @@ export const MAX_COMMUTES = 10
 export const MAX_WALK_MIN = 60
 export const MAX_BUFFER_MIN = 30
 const MAX_NAME_LENGTH = 40
+/** Two changes cover every subway journey, and keep the card within the request budget. */
+export const MAX_TRANSFERS = 2
+export const DEFAULT_CHANGE_MIN = 3
+export const MAX_CHANGE_MIN = 20
 
 function isText(value: unknown): value is string {
   return typeof value === 'string' && value.trim().length > 0
@@ -64,7 +86,11 @@ function toCommute(raw: unknown): Commute | null {
   if (c.directionId !== 0 && c.directionId !== 1) return null
   const hasDestination = isText(c.destinationId) && isText(c.destinationName)
   if (!isMinutes(c.walkMin, MAX_WALK_MIN) || !isMinutes(c.bufferMin, MAX_BUFFER_MIN)) return null
-  return {
+  const transfers = toTransfers(c.transfers)
+  if (!transfers) return null
+  // With a change, every leg needs a stop to get off at: the next leg boards there.
+  if (transfers.length > 0 && !hasDestination) return null
+  const commute: Commute = {
     id: c.id,
     name: c.name.slice(0, MAX_NAME_LENGTH),
     stationId: c.stationId,
@@ -76,6 +102,31 @@ function toCommute(raw: unknown): Commute | null {
     walkMin: c.walkMin,
     bufferMin: c.bufferMin,
   }
+  if (transfers.length > 0) commute.transfers = transfers
+  return commute
+}
+
+/** Checks the stored changes; null if any is malformed (the commute is then dropped). */
+function toTransfers(raw: unknown): Transfer[] | null {
+  if (raw === undefined) return []
+  if (!Array.isArray(raw) || raw.length > MAX_TRANSFERS) return null
+  const out: Transfer[] = []
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') return null
+    const t = item as Record<string, unknown>
+    if (!isText(t.routeId) || !lineForRoute(t.routeId)) return null
+    if (t.directionId !== 0 && t.directionId !== 1) return null
+    if (!isText(t.destinationId) || !isText(t.destinationName)) return null
+    if (!isMinutes(t.changeMin, MAX_CHANGE_MIN)) return null
+    out.push({
+      routeId: t.routeId,
+      directionId: t.directionId,
+      destinationId: t.destinationId,
+      destinationName: t.destinationName,
+      changeMin: t.changeMin,
+    })
+  }
+  return out
 }
 
 /** Reads the stored list. Missing, unreadable or malformed storage gives an empty list. */
@@ -112,6 +163,20 @@ export function createCommute(
   if (input.destinationId && input.destinationId === input.stationId) {
     return { ok: false, error: 'The destination must be a different station.' }
   }
+  const transfers = input.transfers ?? []
+  if (transfers.length > 0 && !input.destinationId) {
+    return { ok: false, error: 'Choose where you get off the first train, to change there.' }
+  }
+  let boarding = input.destinationId
+  for (const [i, t] of transfers.entries()) {
+    if (!t.destinationId) {
+      return { ok: false, error: `Choose where you get off after change ${i + 1}.` }
+    }
+    if (t.destinationId === boarding) {
+      return { ok: false, error: `After change ${i + 1}, get off at a different station.` }
+    }
+    boarding = t.destinationId
+  }
   const commute = toCommute({ ...input, name, id })
   if (!commute) return { ok: false, error: 'Some details are missing or out of range.' }
   return { ok: true, commute }
@@ -120,10 +185,55 @@ export function createCommute(
 /**
  * The same journey the other way. With a destination, the two stations swap
  * (Kendall -> Park Street becomes Park Street -> Kendall); without one, only the
- * direction flips. Walk time stays: it belongs to wherever the rider starts.
+ * direction flips. Walk time stays: it belongs to wherever the rider starts. With
+ * changes, the legs run in the opposite order, each the other way, and each change keeps
+ * its time: it belongs to the station where it happens.
  */
 export function reverseCommute(commute: Commute): Commute {
-  const directionId = commute.directionId === 0 ? 1 : 0
+  const flip = (d: 0 | 1): 0 | 1 => (d === 0 ? 1 : 0)
+  const directionId = flip(commute.directionId)
+  const transfers = commute.transfers ?? []
+  if (transfers.length > 0 && commute.destinationId && commute.destinationName) {
+    // Every leg as (board, get off, route, direction, change time at its boarding station).
+    const legs = [
+      {
+        from: { id: commute.stationId, name: commute.stationName },
+        to: { id: commute.destinationId, name: commute.destinationName },
+        routeId: commute.routeId,
+        directionId: commute.directionId,
+        changeMin: 0,
+      },
+    ]
+    for (const t of transfers) {
+      legs.push({
+        from: legs.at(-1)!.to,
+        to: { id: t.destinationId, name: t.destinationName },
+        routeId: t.routeId,
+        directionId: t.directionId,
+        changeMin: t.changeMin,
+      })
+    }
+    const back = legs.reverse()
+    const [first, ...rest] = back
+    return {
+      ...commute,
+      stationId: first.to.id,
+      stationName: first.to.name,
+      destinationId: first.from.id,
+      destinationName: first.from.name,
+      routeId: first.routeId,
+      directionId: flip(first.directionId),
+      // The change onto leg i (reversed) happens where leg i-1 (reversed) got off, which
+      // is where the original change at that station was timed.
+      transfers: rest.map((leg, i) => ({
+        routeId: leg.routeId,
+        directionId: flip(leg.directionId),
+        destinationId: leg.from.id,
+        destinationName: leg.from.name,
+        changeMin: back[i].changeMin,
+      })),
+    }
+  }
   if (!commute.destinationId || !commute.destinationName) return { ...commute, directionId }
   return {
     ...commute,
