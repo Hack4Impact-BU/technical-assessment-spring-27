@@ -7,6 +7,7 @@ import {
 import {
     fetchVehicles,
     fetchRoutes
+    //fetchShapes
 } from "../services/mbtaApi";
 import TransitMap from "../components/TransitMap.jsx";
 import TransitFilters from "../components/TransitFilters";
@@ -14,6 +15,7 @@ import {
     TRANSIT_CATEGORIES,
     getTransitCategory
 } from "../utils/transitUtils";
+//import { getDecodedShapes } from "../utils/shapeUtils";
 
 // Refresh vehicle data every 15 seconds
 const REFRESH_INTERVAL = 15000;
