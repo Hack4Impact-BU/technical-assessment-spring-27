@@ -1,3 +1,5 @@
+import { useEffect, useRef } from 'react'
+import { useLocation } from 'react-router'
 import { ChaosBadge, ChaosExplanation } from '../../components/ChaosScore'
 import { MODEL_VERSION, WEIGHTS } from '../../domain/chaos'
 import { LINES } from '../../domain/lines'
@@ -11,9 +13,17 @@ import { useNow } from '../../hooks/useNow'
 export function ChaosPanel() {
   const scores = useChaosScores()
   const now = useNow(15_000)
+  // Arriving from the sidebar's score (#chaos): bring this section into view.
+  const { hash } = useLocation()
+  const ref = useRef<HTMLElement>(null)
+  useEffect(() => {
+    if (hash === '#chaos') ref.current?.scrollIntoView({ block: 'start' })
+  }, [hash])
 
   return (
     <section
+      ref={ref}
+      id="chaos"
       aria-labelledby="chaos-title"
       className="border-border bg-card overflow-hidden rounded-xl border shadow-[0_1px_3px_rgb(29_43_68_/0.08)]"
     >

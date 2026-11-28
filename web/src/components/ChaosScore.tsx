@@ -1,16 +1,9 @@
-import { BAND_TEXT, type Band, type ChaosScore, type FactorStatus } from '../domain/chaos'
+import { BAND_TEXT, type ChaosScore, type FactorStatus } from '../domain/chaos'
+import { BAND_CLASS } from './chaosBands'
 import { formatAgeLong } from '../domain/freshness'
 
 // The experimental Chaos Score (step e, DEC-062), shown the same way wherever it appears.
 // The band is always in words, never colour alone; UNKNOWN is said plainly.
-
-const BAND_CLASS: Record<Band, string> = {
-  smooth: 'text-fg-secondary',
-  minor: 'text-warn',
-  moderate: 'text-warn',
-  high: 'text-danger',
-  critical: 'text-danger',
-}
 
 const STATUS_TEXT: Record<FactorStatus, string> = {
   available: 'Measured',
@@ -19,7 +12,16 @@ const STATUS_TEXT: Record<FactorStatus, string> = {
 }
 
 /** "34 · Minor chaos" or "Unknown", with "provisional" when part of the model is missing. */
-export function ChaosBadge({ score, size = 'sm' }: { score: ChaosScore; size?: 'sm' | 'lg' }) {
+export function ChaosBadge({
+  score,
+  size = 'sm',
+  showProvisional = true,
+}: {
+  score: ChaosScore
+  size?: 'sm' | 'lg'
+  /** Off where the caller says "provisional" itself, to keep a narrow row on one line. */
+  showProvisional?: boolean
+}) {
   if (score.value === null || !score.band) {
     return <span className="text-fg-muted text-xs font-semibold">Unknown</span>
   }
@@ -31,7 +33,7 @@ export function ChaosBadge({ score, size = 'sm' }: { score: ChaosScore; size?: '
       <span className={`font-semibold ${size === 'lg' ? 'text-sm' : 'text-xs'}`}>
         {BAND_TEXT[score.band]}
       </span>
-      {score.provisional && (
+      {score.provisional && showProvisional && (
         <span className="text-fg-muted text-[11px] font-normal">provisional</span>
       )}
     </span>
