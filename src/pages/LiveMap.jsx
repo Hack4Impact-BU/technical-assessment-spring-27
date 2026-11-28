@@ -145,7 +145,7 @@ export default function LiveMap() {
     const activeRequest = useRef(null);
 
     // Control the visibility of route paths
-    const [showRoutePaths, setShowRoutePaths] = useState(false);
+    const [showRoutePaths, setShowRoutePaths] = useState(true);
 
     // Store decoded route geometry
     const [routeShapes, setRouteShapes] = useState([]);
