@@ -1,23 +1,13 @@
 // Live gaps between trains (Sprint 7 step e, DEC-062), measured from the collector's own
-// minute-by-minute positions and compared by the site with the LAMP baselines. Plain
-// functions, no I/O.
+// minute-by-minute positions (through its state, state.ts) and compared by the site with
+// the LAMP baselines. Plain functions, no I/O.
 
-import { MAX_HEADWAY_SECONDS, PLATFORM, type Line } from './baselines'
+import { MAX_HEADWAY_SECONDS, type Line } from './baselines'
 
 /** Gaps that ended within this window are "now". Long enough for ~3 trains per stop. */
 export const LIVE_WINDOW_MS = 30 * 60_000
 /** How far back to look for each stop's previous train, so a long gap is still seen whole. */
 export const LIVE_LOOKBACK_MS = 2 * 3600_000
-
-/** The first time a trip was seen heading to (or at) a stop. */
-export interface FirstSeen {
-  line: Line
-  directionId: 0 | 1
-  stopId: string
-  tripId: string
-  /** Source time, epoch ms. */
-  at: number
-}
 
 export interface LiveGaps {
   line: Line
@@ -38,29 +28,17 @@ export function lineOf(routeId: string): Line | null {
 }
 
 /**
- * Gaps at each stop between consecutive trips, as LAMP measures its "trunk" headways: any
- * train of the line counts, so Green branches sharing a stop are one stream. A trip's time
- * at a stop is the first report naming it, which is when the train left the stop before;
- * both trains of a gap are timed the same way, so the gap itself is unaffected (to within
- * the one-minute collection interval). Terminal tracks and each trip's origin stop are
- * left out (see below): both produced 20-40 minute "gaps" no rider waits through.
+ * Gaps at each stop between consecutive trains, as LAMP measures its "trunk" headways: any
+ * train of the line counts, so Green branches sharing a stop are one stream. Arrivals come
+ * from the collector's state (state.ts), which times a trip at a stop by the first report
+ * naming it and leaves out terminal tracks and each trip's first stop; both trains of a
+ * gap are timed the same way, so the gap itself is unaffected (to within the one-minute
+ * collection interval).
  */
-export function liveGaps(rows: Iterable<FirstSeen>, asOf: number): LiveGaps[] {
-  const all = [...rows]
-  // A trip's first stop is where it waits on layover before leaving; when it is first
-  // reported there says nothing about when it left, so origin stops are not measured.
-  const origin = new Map<string, number>()
-  for (const r of all) origin.set(r.tripId, Math.min(origin.get(r.tripId) ?? Infinity, r.at))
-  const stops = new Map<string, number[]>()
-  for (const r of all) {
-    // Terminal tracks ("Oak Grove-01") each see every other train: not a rider's gap.
-    if (!PLATFORM.test(r.stopId) || r.at === origin.get(r.tripId)) continue
-    const key = `${r.line}|${r.directionId}|${r.stopId}`
-    const times = stops.get(key) ?? stops.set(key, []).get(key)!
-    times.push(r.at)
-  }
+export function liveGaps(arrivals: Record<string, number[]>, asOf: number): LiveGaps[] {
   const out = new Map<string, LiveGaps>()
-  for (const [key, times] of stops) {
+  for (const [key, unsorted] of Object.entries(arrivals)) {
+    if (!unsorted.length) continue
     const [line, dir] = key.split('|')
     const groupKey = `${line}|${dir}`
     const group =
@@ -68,7 +46,7 @@ export function liveGaps(rows: Iterable<FirstSeen>, asOf: number): LiveGaps[] {
       out
         .set(groupKey, { line: line as Line, directionId: Number(dir) as 0 | 1, gaps: [], open: [] })
         .get(groupKey)!
-    times.sort((a, b) => a - b)
+    const times = [...unsorted].sort((a, b) => a - b)
     for (let i = 1; i < times.length; i++) {
       if (times[i] < asOf - LIVE_WINDOW_MS) continue
       const gap = Math.round((times[i] - times[i - 1]) / 1000)

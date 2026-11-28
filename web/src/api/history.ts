@@ -17,7 +17,8 @@ export interface HistoryStatus {
   last24h: { runs: number; successful: number }
   /** Periods with no successful collection, newest first. */
   gaps: { start: number; end: number }[]
-  rawObservations: number
+  /** The oldest raw history kept (epoch ms), or null before any is stored. */
+  rawSince: number | null
 }
 
 export async function fetchHistoryStatus(signal?: AbortSignal): Promise<HistoryStatus> {

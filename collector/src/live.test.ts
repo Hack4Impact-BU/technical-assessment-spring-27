@@ -1,10 +1,21 @@
 import { describe, expect, it } from 'vitest'
 import { waitFigures } from './baselines'
-import { LIVE_WINDOW_MS, lineOf, liveGaps, type FirstSeen } from './live'
+import { LIVE_WINDOW_MS, lineOf, liveGaps } from './live'
+import type { VehicleObservation } from './rules'
+import { apply, type CollectorState } from './state'
 
 const NOW = Date.parse('2026-11-28T15:00:00Z')
 const min = 60_000
-const seen = (over: Partial<FirstSeen>): FirstSeen => ({
+
+/** A train seen heading to (or at) a stop: what the old SQL read from raw positions. */
+interface Sighting {
+  line: 'Red' | 'Orange' | 'Blue' | 'Green'
+  directionId: 0 | 1
+  stopId: string
+  tripId: string
+  at: number
+}
+const seen = (over: Partial<Sighting>): Sighting => ({
   line: 'Red',
   directionId: 0,
   stopId: '70061',
@@ -13,11 +24,42 @@ const seen = (over: Partial<FirstSeen>): FirstSeen => ({
   ...over,
 })
 
+const report = (s: Sighting, i: number): VehicleObservation => ({
+  vehicleId: `v-${s.tripId}`,
+  updatedAt: s.at + (i % 7), // distinct source times, as real reports have
+  retrievedAt: s.at,
+  routeId: s.line === 'Green' ? 'Green-B' : s.line,
+  directionId: s.directionId,
+  tripId: s.tripId,
+  stopId: s.stopId,
+  lat: 42.35,
+  lon: -71.06,
+  bearing: null,
+  status: null,
+})
+
+/** Feeds sightings to the collector state minute by minute, as the runs would. */
+function collectAll(rows: Sighting[], asOf = NOW): CollectorState {
+  const byMinute = new Map<number, VehicleObservation[]>()
+  rows.forEach((s, i) => {
+    const m = Math.ceil(s.at / min) * min
+    byMinute.set(m, [...(byMinute.get(m) ?? []), { ...report(s, i), updatedAt: s.at }])
+  })
+  // A run every minute, as the cron does, so nothing looks like a collection gap.
+  const minutes = [...byMinute.keys()]
+  let state: CollectorState | null = null
+  for (let m = Math.min(...minutes); m <= Math.max(asOf, ...minutes); m += min) {
+    state = apply(state, byMinute.get(m) ?? [], Math.min(m, asOf)).state
+  }
+  return apply(state, [], asOf).state
+}
+const gapsOf = (rows: Sighting[]) => liveGaps(collectAll(rows).arrivals, NOW)
+
 /**
  * Each trip also seen a minute earlier at its origin terminal, as real trips are. A
  * terminal track id, so the origin rows never form gaps of their own.
  */
-const trips = (rows: FirstSeen[]): FirstSeen[] => [
+const trips = (rows: Sighting[]): Sighting[] => [
   ...rows.map((r) => ({ ...r, stopId: 'Terminal-01', at: r.at - min })),
   ...rows,
 ]
@@ -53,49 +95,45 @@ describe('lineOf', () => {
 
 describe('liveGaps', () => {
   it('measures gaps between consecutive trains at each stop', () => {
-    const [red] = liveGaps(
+    const [red] = gapsOf(
       trips([
         seen({ tripId: 'a', at: NOW - 20 * min }),
         seen({ tripId: 'b', at: NOW - 12 * min }),
         seen({ tripId: 'c', at: NOW - 5 * min }),
       ]),
-      NOW,
     )
     expect(red).toMatchObject({ line: 'Red', directionId: 0, gaps: [480, 420], open: [300] })
   })
 
   it('keeps only gaps that ended inside the window, but sees their start before it', () => {
-    const [red] = liveGaps(
+    const [red] = gapsOf(
       trips([
         seen({ tripId: 'a', at: NOW - 90 * min }),
         seen({ tripId: 'b', at: NOW - 40 * min }), // gap ended before the window: dropped
         seen({ tripId: 'c', at: NOW - 10 * min }), // 30-min gap, started before the window
       ]),
-      NOW,
     )
     expect(NOW - 10 * min).toBeGreaterThan(NOW - LIVE_WINDOW_MS)
     expect(red.gaps).toEqual([1800])
   })
 
   it('treats Green branches at a shared stop as one stream, as LAMP does', () => {
-    const [green] = liveGaps(
+    const [green] = gapsOf(
       trips([
         seen({ line: 'Green', stopId: '70200', tripId: 'b1', at: NOW - 9 * min }),
         seen({ line: 'Green', stopId: '70200', tripId: 'd1', at: NOW - 6 * min }),
       ]),
-      NOW,
     )
     expect(green.gaps).toEqual([180])
   })
 
   it('keeps directions and stops apart', () => {
-    const groups = liveGaps(
+    const groups = gapsOf(
       trips([
         seen({ tripId: 'a', at: NOW - 10 * min }),
         seen({ tripId: 'b', directionId: 1, at: NOW - 8 * min }),
         seen({ tripId: 'c', stopId: '70063', at: NOW - 6 * min }),
       ]),
-      NOW,
     )
     expect(groups.map((g) => [g.directionId, g.gaps.length, g.open.length])).toEqual([
       [0, 0, 2],
@@ -104,9 +142,8 @@ describe('liveGaps', () => {
   })
 
   it('drops gaps longer than an overnight break, like the baselines', () => {
-    const [red] = liveGaps(
+    const [red] = gapsOf(
       trips([seen({ tripId: 'a', at: NOW - 200 * min }), seen({ tripId: 'b', at: NOW - 2 * min })]),
-      NOW,
     )
     expect(red.gaps).toEqual([])
     expect(red.open).toEqual([120])
@@ -115,25 +152,23 @@ describe('liveGaps', () => {
   it("leaves out each trip's origin stop, where trains wait on layover", () => {
     // Both trips start at 70036; their first reports there are 30 min apart, but they left
     // 6 min apart, as the next stop shows.
-    const groups = liveGaps(
+    const groups = gapsOf(
       [
         seen({ tripId: 'a', stopId: '70036', at: NOW - 40 * min }),
         seen({ tripId: 'a', stopId: '70038', at: NOW - 12 * min }),
         seen({ tripId: 'b', stopId: '70036', at: NOW - 10 * min }),
         seen({ tripId: 'b', stopId: '70038', at: NOW - 6 * min }),
       ],
-      NOW,
     )
     expect(groups[0].gaps).toEqual([360])
   })
 
   it('leaves out terminal tracks, which each see every other train', () => {
-    const groups = liveGaps(
+    const groups = gapsOf(
       trips([
         seen({ tripId: 'a', stopId: 'Alewife-01', at: NOW - 20 * min }),
         seen({ tripId: 'b', stopId: 'Alewife-01', at: NOW - 4 * min }),
       ]),
-      NOW,
     )
     // A 16-min "gap" on one track; nothing is measured there, not even an open gap.
     expect(groups).toEqual([])
