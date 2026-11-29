@@ -1,6 +1,8 @@
 import { useState, useEffect, useMemo } from "react";
 import { fetchStops } from "../services/mbtaApi";
 
+const SAVED_STOPS_KEY = "mbta-saved-stops";
+
 export default function MyCommute() {
     // Store all stops returned by the MBTA API
     const [stops, setStops] = useState([]);
@@ -16,6 +18,23 @@ export default function MyCommute() {
 
     // Store the stop selected by the user
     const [selectedStop, setSelectedStop] = useState(null);
+
+    // Store bookmarked stops and restore them from localStorage
+    const [savedStops, setSavedStops] = useState(() => {
+        try {
+            const storedStops = localStorage.getItem(SAVED_STOPS_KEY);
+
+            if (!storedStops) {
+                return [];
+            }
+
+            const parsedStops = JSON.parse(storedStops);
+
+            return Array.isArray(parsedStops) ? parsedStops : [];
+        } catch {
+            return [];
+        }
+    });
 
     // Control the visibility of the search dropdown
     const [showSearchResults, setShowSearchResults] = useState(false);
@@ -48,6 +67,18 @@ export default function MyCommute() {
             cancelled = true;
         };
     }, []);
+
+    // Persist bookmarked stops whenever they change
+    useEffect(() => {
+        try {
+            localStorage.setItem(
+                SAVED_STOPS_KEY,
+                JSON.stringify(savedStops)
+            );
+        } catch (err) {
+            console.error("Unable to save bookmarked stops:", err);
+        }
+    }, [savedStops]);
 
     // Filter stops based on the user's search query
     const matchingStops = useMemo(() => {
@@ -124,6 +155,48 @@ export default function MyCommute() {
         setSelectedStop(null);
         setShowSearchResults(false);
     }
+
+    // Add the selected stop to the user's bookmarked stops
+    function saveStop() {
+        // Prevent saving when no stop is selected
+        if (!selectedStop) {
+            return;
+        }
+
+        // Store only the information needed for saved stops
+        const newStop = {
+            id: selectedStop.id,
+            name: selectedStop.attributes.name,
+            platform: selectedStop.attributes.platform_name,
+            description: selectedStop.attributes.description,
+            locationType: selectedStop.attributes.location_type
+        };
+
+        setSavedStops((previousStops) => {
+            // Prevent duplicate bookmarked stops
+            const alreadySaved = previousStops.some(
+                (stop) => stop.id === newStop.id
+            );
+
+            if (alreadySaved) {
+                return previousStops;
+            }
+
+            return [...previousStops, newStop];
+        });
+    }
+
+    // Remove a bookmarked stop using its unique ID
+    function removeStop(stopId) {
+        setSavedStops((previousStops) =>
+            previousStops.filter((stop) => stop.id !== stopId)
+        );
+    }
+
+    // Determine whether the selected stop is already bookmarked
+    const isSelectedStopSaved = selectedStop
+        ? savedStops.some((stop) => stop.id === selectedStop.id)
+        : false;
 
     return (
         <section className="page">
@@ -270,43 +343,78 @@ export default function MyCommute() {
                             </h3>
 
                             <p>
-                                Stop ID: {selectedStop.id}
+                                {selectedStop.attributes.location_type === 1
+                                    ? "All platforms"
+                                    : selectedStop.attributes.platform_name ||
+                                    selectedStop.attributes.description ||
+                                    `Stop ID: ${selectedStop.id}`}
                             </p>
                         </div>
+                        <button
+                            type="button"
+                            className="save-stop-button"
+                            onClick={saveStop}
+                            disabled={isSelectedStopSaved}
+                        >
+                            {isSelectedStopSaved ? "✓ Stop Saved" : "+ Save Stop"}
+                        </button>
 
                     </div>
                 )}
 
             </div>
 
-            {/* Saved stops placeholder */}
-            <div className="commute-card">
-
-                <div className="commute-card-header">
-                    <h2>Your Saved Stops</h2>
-
+            {/* Display the user's bookmarked stops */}
+            <section className="saved-stops-section">
+                <div className="saved-stops-header">
+                    <h2>Saved Stops</h2>
                     <p>
-                        Quickly access your favorite MBTA stops.
+                        Your favorite MBTA stops, all in one place.
                     </p>
                 </div>
 
-                <div className="commute-empty">
-                    <span
-                        className="commute-empty-icon"
-                        aria-hidden="true"
-                    >
-                        ☆
-                    </span>
+                {savedStops.length === 0 ? (
+                    <div className="saved-stops-empty">
+                        <h3>No saved stops yet</h3>
+                        <p>
+                            Search for a station or stop above to
+                            start building your daily commute.
+                        </p>
+                    </div>
+                ) : (
+                    <div className="saved-stops-grid">
+                        {savedStops.map((stop) => (
+                            <article
+                                key={stop.id}
+                                className="saved-stop-card"
+                            >
+                                <div className="saved-stop-info">
+                                    <h3>{stop.name}</h3>
 
-                    <h3>No saved stops yet</h3>
+                                    <p>
+                                        {stop.locationType === 1
+                                            ? "All platforms"
+                                            : stop.platform ||
+                                            stop.description ||
+                                            `Stop ID: ${stop.id}`}
+                                    </p>
+                                </div>
 
-                    <p>
-                        Search for a stop to start personalizing
-                        your commute.
-                    </p>
-                </div>
-
-            </div>
+                                <button
+                                    type="button"
+                                    className="remove-stop-button"
+                                    onClick={() => removeStop(stop.id)}
+                                    aria-label={`Remove ${stop.name} ${
+                                        stop.platform || stop.id
+                                    } from saved stops`}
+                                >
+                                    Remove
+                                </button>
+                            </article>
+                        ))}
+                    </div>
+                )}
+            </section>
 
         </section>
     );

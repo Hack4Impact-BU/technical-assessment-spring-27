@@ -2898,4 +2898,171 @@
     .commute-empty p {
         font-size: 12px;
     }
+
+    .stop-search-input {
+        font-size: 12px;
+        padding: 12px 36px 12px 12px;
+        text-overflow: ellipsis;
+    }
+
+    .stop-search-clear {
+        font-size: 18px;
+        right: 12px;
+    }
+}
+
+/* =========================
+   My Commute - Saved Stops
+   ========================= */
+
+.save-stop-button {
+    padding: 10px 16px;
+    background: #00843D;
+    color: #ffffff;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.save-stop-button:hover:not(:disabled) {
+    background: #006B32;
+}
+
+.save-stop-button:disabled {
+    background: rgba(34, 197, 94, 0.12);
+    color: #86EFAC;
+    cursor: default;
+}
+
+.saved-stops-section {
+    margin-top: 24px;
+}
+
+.saved-stops-header {
+    margin-bottom: 16px;
+}
+
+.saved-stops-header h2 {
+    margin: 0 0 6px;
+    font-size: 24px;
+    color: var(--text-primary);
+}
+
+.saved-stops-header p {
+    margin: 0;
+    font-size: 14px;
+    color: var(--text-secondary);
+}
+
+.saved-stops-empty {
+    padding: 32px 20px;
+    text-align: center;
+    background: var(--surface);
+    border: 1px dashed var(--border);
+    border-radius: 12px;
+}
+
+.saved-stops-empty h3 {
+    margin: 0 0 8px;
+    font-size: 16px;
+    color: var(--text-primary);
+}
+
+.saved-stops-empty p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--text-secondary);
+}
+
+.saved-stops-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.saved-stop-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    min-width: 0;
+    padding: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+}
+
+.saved-stop-info {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.saved-stop-info h3 {
+    margin: 0 0 6px;
+    font-size: 18px;
+    color: var(--text-primary);
+}
+
+.saved-stop-info p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.remove-stop-button {
+    flex-shrink: 0;
+    padding: 8px 12px;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text-secondary);
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    transition:
+        background 0.2s ease,
+        color 0.2s ease,
+        border-color 0.2s ease;
+}
+
+.remove-stop-button:hover {
+    background: rgba(239, 68, 68, 0.1);
+    border-color: #EF4444;
+    color: #F87171;
+}
+
+@media (max-width: 600px) {
+    .saved-stops-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .saved-stops-header h2 {
+        font-size: 20px;
+    }
+
+    .saved-stops-header p {
+        font-size: 12px;
+    }
+
+    .saved-stop-card {
+        padding: 14px;
+    }
+
+    .saved-stop-info h3 {
+        font-size: 15px;
+    }
+
+    .saved-stop-info p {
+        font-size: 12px;
+    }
+
+    .save-stop-button {
+        font-size: 12px;
+    }
 }
