@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { getAlerts, getVehicles, type Alert, type Vehicle } from "./api/mbta";
+import { getAlerts, getDowntownPredictions, getVehicles, type Alert, type Prediction, type Vehicle } from "./api/mbta";
 import { matchesLine, type LineId } from "./lines";
 import Tabs, { type TabId } from "./components/Tabs";
 import LiveMap from "./components/LiveMap";
@@ -19,14 +19,16 @@ function App() {
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
   const [tab, setTab] = useState<TabId>("map");
   const [alerts, setAlerts] = useState<Alert[]>([]);
+  const [predictions, setPredictions] = useState<Prediction[]>([]);
 
 
   // A function that fetches and stores fresh data. Used on load, by the button, and by the timer.
   const refresh = useCallback(() => {
-    Promise.all([getVehicles(), getAlerts()])
-      .then(([vehicleData, alertData]) => {
+    Promise.all([getVehicles(), getAlerts(), getDowntownPredictions()])
+      .then(([vehicleData, alertData, predictionData]) => {
         setVehicles(vehicleData);
         setAlerts(alertData);
+        setPredictions(predictionData);
         setLastUpdated(new Date());
         setError(null);
       })
@@ -82,7 +84,7 @@ function App() {
       )}
 
       {tab === "alerts" && <AlertsView alerts={alerts} />}
-      {tab === "analytics" && <AnalyticsView vehicles={vehicles} alerts={alerts} />}
+      {tab === "analytics" && <AnalyticsView vehicles={vehicles} alerts={alerts} predictions={predictions} />}
       
     </main>
   );

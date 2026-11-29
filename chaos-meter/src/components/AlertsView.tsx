@@ -2,6 +2,7 @@
 
 import type { Alert } from "../api/mbta";
 import { routeColor } from "../lines";
+import { severityLevel } from "../severity";
 
 interface AlertsViewProps {
   alerts: Alert[];
@@ -22,14 +23,6 @@ function formatDate(iso: string): string {
 function formatActive(alert: Alert): string {
   if (!alert.endsAt) return `Since ${formatDate(alert.startsAt)} · no end date`;
   return `${formatDate(alert.startsAt)} - ${formatDate(alert.endsAt)}`;
-}
-
-
-// this function determines the severity level based on the severity number.
-function severityLevel(severity: number): string {
-  if (severity >= 7) return "high";
-  if (severity >= 4) return "medium";
-  return "low";
 }
 
 // this component displays the active service alerts in a table, sorted by severity, if there are any active alerts. Otherwise, it displays a message indicating that there are no active alerts, so no table is rendered.

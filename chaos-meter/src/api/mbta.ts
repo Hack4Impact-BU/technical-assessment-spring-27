@@ -153,3 +153,58 @@ export async function getAlerts(): Promise<Alert[]> {
         updatedAt: a.attributes.updated_at,
     }));
 }
+
+
+
+
+// ---- Predictions at downtown stations (for headways) ----
+interface PredictionResource {
+  attributes: {
+    arrival_time: string | null;
+    departure_time: string | null;
+    direction_id: number;
+    schedule_relationship: string | null; // e.g. "CANCELLED", "SKIPPED", or null for normal
+  };
+  relationships: {
+    route: { data: { id: string } };
+    stop: { data: { id: string } };   // the specific platform, e.g. "70075"
+  };
+}
+
+export interface Prediction {
+  routeId: string;
+  stopId: string;
+  directionId: number;
+  time: number; // milliseconds since 1970, so times are easy to subtract
+}
+
+export async function getDowntownPredictions(): Promise<Prediction[]> {
+  const params = new URLSearchParams({
+    // Park Street, Downtown Crossing, Government Center: every T line stops at one of them
+    "filter[stop]": "place-pktrm,place-dwnxg,place-gover",
+    "filter[route]": "Red,Orange,Blue,Green-B,Green-C,Green-D,Green-E",
+    api_key: API_KEY,
+  });
+
+  const res = await fetch(`${BASE_URL}/predictions?${params}`);
+  if (!res.ok) throw new Error(`MBTA API error: ${res.status}`);
+
+  const json: { data: PredictionResource[] } = await res.json();
+
+  const predictions: Prediction[] = [];
+  for (const p of json.data) {
+    const { arrival_time, departure_time, direction_id, schedule_relationship } = p.attributes;
+    const time = arrival_time ?? departure_time;   // at the first stop of a trip, a train only departs, so it has no arrival time. This falls back to the departure time.
+    // Cancelled or skipped predictions have no useful arrival time, as they are not coming
+    if (!time || schedule_relationship === "CANCELLED" || schedule_relationship === "SKIPPED") continue;
+
+    predictions.push({
+      routeId: p.relationships.route.data.id,
+      stopId: p.relationships.stop.data.id,
+      directionId: direction_id,
+      time: new Date(time).getTime(),
+    });
+  }
+
+  return predictions;
+}
