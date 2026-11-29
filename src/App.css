@@ -36,6 +36,13 @@
     font-family: "Space Grotesk", sans-serif;
     font-size: 30px;
     font-weight: 700;
+    flex-shrink: 0;
+}
+
+.brand-gauge {
+    width: 60%;
+    height: 60%;
+    display: block;
 }
 
 .brand-text {
