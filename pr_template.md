@@ -1,11 +1,11 @@
-# [YOUR FULL NAME]'s Submission
+# Zain Kanji's Submission
 **Date**: [date here]
 
-**Email**: [email here]
+**Email**: zkkanji@bu.edu
 
-**Class Year**: [year here]
+**Class Year**: 2029
 
-**Favorite MBTA Line**: [line here]
+**Favorite MBTA Line**: Red
 
 ## Core Requirements
 Please check off which features you have implemented:
