@@ -1,8 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
 import { getVehicles, type Vehicle } from "./api/mbta";
 import { matchesLine, type LineId } from "./lines";
+import Tabs, { type TabId } from "./components/Tabs";
 import LiveMap from "./components/LiveMap";
 import FilterBar from "./components/FilterBar";
+import AlertsView from "./components/AlertsView";
+import AnalyticsView from "./components/AnalyticsView";
+
 
 const AUTO_REFRESH_INTERVAL = 15_000;   // 15 seconds
 
@@ -13,6 +17,7 @@ function App() {
   const [search, setSearch] = useState("");
   const [autoRefresh, setAutoRefresh] = useState(true);
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
+  const [tab, setTab] = useState<TabId>("map");
 
 
   // A function that fetches and stores fresh data. Used on load, by the button, and by the timer.
@@ -53,19 +58,30 @@ function App() {
     <main>
       <h1>Chaos Meter</h1>
       {error && <p>Couldn't load vehicle data: {error}</p>}
-      <FilterBar
-        line={line}
-        onLineChange={setLine}
-        search={search}
-        onSearchChange={setSearch}
-        autoRefresh={autoRefresh}
-        onAutoRefreshChange={setAutoRefresh}
-        onRefresh={refresh}
-        lastUpdated={lastUpdated}
-        shownCount={shown.length}
-        totalCount={vehicles.length}
-      />
-      <LiveMap vehicles={shown} />
+
+      <Tabs active={tab} onChange={setTab} />
+
+      {tab === "map" && (
+        <>
+          <FilterBar
+            line={line}
+            onLineChange={setLine}
+            search={search}
+            onSearchChange={setSearch}
+            autoRefresh={autoRefresh}
+            onAutoRefreshChange={setAutoRefresh}
+            onRefresh={refresh}
+            lastUpdated={lastUpdated}
+            shownCount={shown.length}
+            totalCount={vehicles.length}
+        />
+        <LiveMap vehicles={shown} />
+        </>
+      )}
+
+      {tab === "alerts" && <AlertsView />}
+      {tab === "analytics" && <AnalyticsView />}
+      
     </main>
   );
 }
