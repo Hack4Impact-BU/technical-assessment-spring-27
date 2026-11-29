@@ -79,3 +79,66 @@ body {
   color: #111;
   font-weight: 600;
 }
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+.alerts-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.alerts-table th,
+.alerts-table td {
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 1px solid #eee;
+  vertical-align: top;
+}
+
+.alerts-table th {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #666;
+}
+
+.severity {
+  display: inline-block;
+  min-width: 28px;
+  text-align: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-weight: 700;
+  color: white;
+}
+
+.severity--high { background: #DA291C; }
+.severity--medium { background: #ED8B00; }
+.severity--low { background: #7C878E; }
+
+.route-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.route-tag {
+  color: white;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+.alert-header {
+  min-width: 280px;
+  line-height: 1.4;
+}
+
+.nowrap {
+  white-space: nowrap;
+}

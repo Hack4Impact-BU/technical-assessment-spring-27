@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { getVehicles, type Vehicle } from "./api/mbta";
+import { getAlerts, getVehicles, type Alert, type Vehicle } from "./api/mbta";
 import { matchesLine, type LineId } from "./lines";
 import Tabs, { type TabId } from "./components/Tabs";
 import LiveMap from "./components/LiveMap";
@@ -18,13 +18,15 @@ function App() {
   const [autoRefresh, setAutoRefresh] = useState(true);
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
   const [tab, setTab] = useState<TabId>("map");
+  const [alerts, setAlerts] = useState<Alert[]>([]);
 
 
   // A function that fetches and stores fresh data. Used on load, by the button, and by the timer.
   const refresh = useCallback(() => {
-    getVehicles()
-      .then((data) => {
-        setVehicles(data);
+    Promise.all([getVehicles(), getAlerts()])
+      .then(([vehicleData, alertData]) => {
+        setVehicles(vehicleData);
+        setAlerts(alertData);
         setLastUpdated(new Date());
         setError(null);
       })
@@ -79,7 +81,7 @@ function App() {
         </>
       )}
 
-      {tab === "alerts" && <AlertsView />}
+      {tab === "alerts" && <AlertsView alerts={alerts} />}
       {tab === "analytics" && <AnalyticsView />}
       
     </main>

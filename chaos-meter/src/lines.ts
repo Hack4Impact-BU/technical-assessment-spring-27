@@ -4,7 +4,7 @@
 export const LINES = [
     { id: "All", label: "All lines", color: "#555555"},
     { id: "Red", label: "Red line", color: "#DA291C" },
-    { id: "Mattapan", label: "Mattapan line", color: "#b14303" },
+    { id: "Mattapan", label: "Mattapan line", color: "#B14303" },
     { id: "Orange", label: "Orange line", color: "#ED8B00" },
     { id: "Blue", label: "Blue line", color: "#003DA5" },
     { id: "Green", label: "Green line", color: "#00843D" },
@@ -21,3 +21,12 @@ export function matchesLine(routeId: string, line: LineId): boolean {
     return routeId === line;
 }
 
+// Returns the color associated with a route ID.
+export function routeColor(routeId: string): string {
+  if (routeId === "Red") return "#DA291C";
+  if (routeId === "Mattapan") return "#B14303";
+  if (routeId === "Orange") return "#ED8B00";
+  if (routeId === "Blue") return "#003DA5";
+  if (routeId.startsWith("Green")) return "#00843D";
+  return "#7C878E"; // anything else: Silver Line gray
+}
