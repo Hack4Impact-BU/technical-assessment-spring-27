@@ -2,14 +2,14 @@ import { lazy, Suspense } from "react";
 import { Routes, Route } from "react-router-dom";
 
 import Navbar from "./components/Navbar.jsx";
-
 import LiveMap from "./pages/LiveMap.jsx";
-import ServiceAlerts from "./pages/ServiceAlerts.jsx";
-// Load the Analytics page only when it is needed
-const Analytics = lazy(() => import("./pages/Analytics"));
-import MyCommute from "./pages/MyCommute.jsx";
 
 import "./App.css";
+
+// Load secondary pages only when they are needed
+const ServiceAlerts = lazy(() => import("./pages/ServiceAlerts.jsx"));
+const Analytics = lazy(() => import("./pages/Analytics.jsx"));
+const MyCommute = lazy(() => import("./pages/MyCommute.jsx"));
 
 export default function App() {
     return (
@@ -19,46 +19,47 @@ export default function App() {
 
             <main className="main-content">
 
-                <Routes>
+                {/* Display a loading message while a page is being downloaded */}
+                <Suspense
+                    fallback={
+                        <section className="page">
+                            <p className="page-loading">
+                                Loading page...
+                            </p>
+                        </section>
+                    }
+                >
 
-                    <Route
-                        path="/"
-                        element={<LiveMap />}
-                    />
+                    <Routes>
 
-                    <Route
-                        path="/alerts"
-                        element={<ServiceAlerts />}
-                    />
+                        <Route
+                            path="/"
+                            element={<LiveMap />}
+                        />
 
-                    <Route
-                        path="/analytics"
-                        element={
-                            <Suspense
-                                fallback={
-                                    <section className="page">
-                                        <p className="page-loading">
-                                            Loading analytics...
-                                        </p>
-                                    </section>
-                                }
-                            >
-                                <Analytics />
-                            </Suspense>
-                        }
-                    />
+                        <Route
+                            path="/alerts"
+                            element={<ServiceAlerts />}
+                        />
 
-                    <Route
-                        path="/commute"
-                        element={<MyCommute />}
-                    />
+                        <Route
+                            path="/analytics"
+                            element={<Analytics />}
+                        />
 
-                    <Route
-                        path="*"
-                        element={<h1>Page not found</h1>}
-                    />
+                        <Route
+                            path="/commute"
+                            element={<MyCommute />}
+                        />
 
-                </Routes>
+                        <Route
+                            path="*"
+                            element={<h1>Page not found</h1>}
+                        />
+
+                    </Routes>
+
+                </Suspense>
 
             </main>
 
