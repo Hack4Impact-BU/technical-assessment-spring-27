@@ -15,6 +15,7 @@ import {
 import type { Alert, Vehicle, Prediction } from "../api/mbta";
 import { routeColor } from "../lines";
 import { SEVERITY_LEVELS, severityLevel } from "../severity";
+import { headwaysByLine } from "../chaos";
 
 interface AnalyticsViewProps {
   vehicles: Vehicle[];
@@ -33,50 +34,6 @@ const ROUTES = [
   { id: "Green-D", label: "Green D" },
   { id: "Green-E", label: "Green E" },
 ];
-
-const HEADWAY_LINES = ["Red", "Orange", "Blue", "Green"];
-
-// Green-B, Green-C... all share the same downtown track, so treat them as one line
-function lineOf(routeId: string): string {
-  return routeId.startsWith("Green") ? "Green" : routeId;
-}
-
-function headwaysByLine(predictions: Prediction[]) {
-  // Step 1: Group arrival times by line + platform + direction
-  const groups = new Map<string, number[]>();
-  for (const p of predictions) {
-    const key = `${lineOf(p.routeId)}|${p.stopId}|${p.directionId}`;
-    const times = groups.get(key) ?? [];
-    times.push(p.time);
-    groups.set(key, times);
-  }
-
-  // Step 2: Within each group, the gap between one train and the next is the headway
-  const gapsByLine = new Map<string, number[]>();
-  for (const [key, times] of groups) {
-    const line = key.split("|")[0];
-    times.sort((a, b) => a - b);
-    for (let i = 1; i < times.length; i++) {
-      const minutes = (times[i] - times[i - 1]) / 60_000;
-      const gaps = gapsByLine.get(line) ?? [];
-      gaps.push(minutes);
-      gapsByLine.set(line, gaps);
-    }
-  }
-
-  // Step 3: Find the average and longest gap for each line, rounded to one decimal
-  const round = (n: number) => Math.round(n * 10) / 10;
-  return HEADWAY_LINES.map((line) => {
-    const gaps = gapsByLine.get(line) ?? [];
-    return {
-      line,
-      average: gaps.length
-        ? round(gaps.reduce((sum, g) => sum + g, 0) / gaps.length)
-        : 0,
-      longest: gaps.length ? round(Math.max(...gaps)) : 0,
-    };
-  });
-}
 
 export default function AnalyticsView({
   vehicles,

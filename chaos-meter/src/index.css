@@ -201,3 +201,42 @@ body {
 .chart-panel--wide {
   grid-column: 1 / -1;
 }
+
+.chaos-meter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 24px;
+  padding: 16px;
+  margin-bottom: 16px;
+  border: 1px solid #eee;
+  border-radius: 8px;
+}
+
+.chaos-gauge {
+  position: relative;
+  width: 220px;
+  height: 120px;
+}
+
+.chaos-number {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  text-align: center;
+  font-size: 2.5rem;
+  font-weight: 700;
+}
+
+.chaos-label {
+  margin: 0 0 4px;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.chaos-breakdown {
+  margin: 0;
+  padding-left: 18px;
+  color: #555;
+}

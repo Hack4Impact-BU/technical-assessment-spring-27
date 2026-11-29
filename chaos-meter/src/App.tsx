@@ -2,10 +2,13 @@ import { useCallback, useEffect, useState } from "react";
 import { getAlerts, getDowntownPredictions, getVehicles, type Alert, type Prediction, type Vehicle } from "./api/mbta";
 import { matchesLine, type LineId } from "./lines";
 import Tabs, { type TabId } from "./components/Tabs";
+import { chaosScore } from "./chaos";
 import LiveMap from "./components/LiveMap";
 import FilterBar from "./components/FilterBar";
 import AlertsView from "./components/AlertsView";
 import AnalyticsView from "./components/AnalyticsView";
+import ChaosMeter from "./components/ChaosMeter";
+
 
 
 const AUTO_REFRESH_INTERVAL = 15_000;   // 15 seconds
@@ -58,10 +61,13 @@ function App() {
         v.label.includes(query))
   );
 
+  const chaos = chaosScore(alerts, predictions);
+
   return (
     <main>
       <h1>Chaos Meter</h1>
       {error && <p>Couldn't load vehicle data: {error}</p>}
+      {lastUpdated && <ChaosMeter score={chaos} />}
 
       <Tabs active={tab} onChange={setTab} />
 
