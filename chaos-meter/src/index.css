@@ -175,3 +175,61 @@ body {
   color: #555;
   padding: 2rem 0;
 }
+
+.view h3 {
+  margin: 1.5rem 0 0.75rem;
+}
+
+.chaos-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 0.75rem;
+}
+
+.chaos-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid #e5e5e5;
+  border-top: 5px solid var(--line-color);
+  border-radius: 8px;
+  background: white;
+}
+
+.chaos-line {
+  font-weight: 600;
+  color: var(--line-color);
+}
+
+.chaos-score {
+  font-size: 2.25rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.chaos-bar {
+  height: 8px;
+  background: #eee;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.chaos-fill {
+  height: 100%;
+  background: var(--line-color);
+  transition: width 0.6s ease;
+}
+
+.chaos-label {
+  font-size: 0.85rem;
+  color: #666;
+}
+
+.chart-box {
+  max-width: 800px;
+  padding: 1rem;
+  border: 1px solid #e5e5e5;
+  border-radius: 8px;
+  background: white;
+}

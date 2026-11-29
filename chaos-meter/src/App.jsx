@@ -61,7 +61,10 @@ function App() {
             element={<MapView vehicles={vehicles} stopsById={stopsById} routesById={routesById} />}
           />
           <Route path="/alerts" element={<AlertsView alerts={alerts} />} />
-          <Route path="/analytics" element={<AnalyticsView />} />
+                    <Route
+            path="/analytics"
+            element={<AnalyticsView vehicles={vehicles} alerts={alerts} />}
+          />
           <Route path="*" element={<p className="view">Page not found.</p>} />
         </Routes>
       </main>
