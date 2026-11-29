@@ -8,6 +8,7 @@ import FilterBar from "./components/FilterBar";
 import AlertsView from "./components/AlertsView";
 import AnalyticsView from "./components/AnalyticsView";
 import ChaosMeter from "./components/ChaosMeter";
+import CommuteView from "./components/CommuteView";
 
 
 
@@ -91,6 +92,7 @@ function App() {
 
       {tab === "alerts" && <AlertsView alerts={alerts} />}
       {tab === "analytics" && <AnalyticsView vehicles={vehicles} alerts={alerts} predictions={predictions} />}
+      {tab === "commute" && <CommuteView />}
       
     </main>
   );

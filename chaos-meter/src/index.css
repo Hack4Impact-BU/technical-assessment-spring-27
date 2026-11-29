@@ -240,3 +240,65 @@ body {
   padding-left: 18px;
   color: #555;
 }
+
+.commute-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.commute-picker select {
+  flex: 1;
+  min-width: 200px;
+  max-width: 400px;
+  padding: 6px;
+}
+
+.commute-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.commute-card {
+  padding: 16px;
+  border: 1px solid #eee;
+  border-radius: 8px;
+}
+
+.commute-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.commute-card-header h3 {
+  margin: 0;
+}
+
+.arrival-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.arrival-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.arrival-headsign {
+  flex: 1;
+}
+
+.arrival-times {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}

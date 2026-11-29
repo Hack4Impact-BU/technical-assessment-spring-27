@@ -208,3 +208,90 @@ export async function getDowntownPredictions(): Promise<Prediction[]> {
 
   return predictions;
 }
+
+
+
+
+// ---- My Commute: stations and their next arrivals ----
+const TRAIN_ROUTES = "Red,Mattapan,Orange,Blue,Green-B,Green-C,Green-D,Green-E";
+
+export interface Station {
+  id: string;   // e.g. "place-kencl"
+  name: string; // e.g. "Kenmore"
+}
+
+export async function getStations(): Promise<Station[]> {
+  const params = new URLSearchParams({
+    "filter[route]": TRAIN_ROUTES, // filtering by route returns whole stations, not single platforms
+    api_key: API_KEY,
+  });
+
+  const res = await fetch(`${BASE_URL}/stops?${params}`);
+  if (!res.ok) throw new Error(`MBTA API error: ${res.status}`);
+
+  const json: { data: { id: string; attributes: { name: string } }[] } = await res.json();
+
+  return json.data
+    .map((s) => ({ id: s.id, name: s.attributes.name }))
+    .sort((a, b) => a.name.localeCompare(b.name)); // alphabetical for the dropdown
+}
+
+interface ArrivalResource {
+  id: string;
+  attributes: {
+    arrival_time: string | null;
+    departure_time: string | null;
+    schedule_relationship: string | null;
+  };
+  relationships: {
+    route: { data: { id: string } };
+    trip: { data: { id: string } };
+  };
+}
+
+interface TripResource {
+  id: string;
+  attributes: { headsign: string }; // where the train is going, e.g. "Boston College"
+}
+
+export interface Arrival {
+  id: string;
+  routeId: string;
+  headsign: string;
+  time: number; // milliseconds
+}
+
+export async function getArrivals(stationId: string): Promise<Arrival[]> {
+  const params = new URLSearchParams({
+    "filter[stop]": stationId,
+    "filter[route]": TRAIN_ROUTES,
+    include: "trip", // so we get each train's headsign
+    api_key: API_KEY,
+  });
+
+  const res = await fetch(`${BASE_URL}/predictions?${params}`);
+  if (!res.ok) throw new Error(`MBTA API error: ${res.status}`);
+
+  const json: { data: ArrivalResource[]; included?: TripResource[] } = await res.json();
+
+  // Lookup: trip id -> headsign
+  const headsigns = new Map<string, string>();
+  for (const t of json.included ?? []) {
+    headsigns.set(t.id, t.attributes.headsign);
+  }
+
+  const arrivals: Arrival[] = [];
+  for (const p of json.data) {
+    const { arrival_time, departure_time, schedule_relationship } = p.attributes;
+    const time = arrival_time ?? departure_time;
+    if (!time || schedule_relationship === "CANCELLED" || schedule_relationship === "SKIPPED") continue;
+
+    arrivals.push({
+      id: p.id,
+      routeId: p.relationships.route.data.id,
+      headsign: headsigns.get(p.relationships.trip.data.id) ?? "Unknown",
+      time: new Date(time).getTime(),
+    });
+  }
+  return arrivals;
+}
