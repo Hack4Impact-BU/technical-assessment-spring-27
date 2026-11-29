@@ -1,16 +1,25 @@
 import { ALL_ROUTE_IDS } from '../constants/lines'
 
 const BASE_URL = 'https://api-v3.mbta.com'
-const API_KEY = import.meta.env.VITE_MBTA_API_KEY
+// Strip quotes, spaces, and Windows line endings that sneak in when editing .env.
+// A stray \r makes the header invalid and every request fails.
+const API_KEY = (import.meta.env.VITE_MBTA_API_KEY ?? '').replace(/["'\s]/g, '')
+let useKey = Boolean(API_KEY)
 
 async function get(path, params = {}) {
   const url = new URL(path, BASE_URL)
   for (const [key, value] of Object.entries(params)) url.searchParams.set(key, value)
 
   const headers = { Accept: 'application/vnd.api+json' }
-  if (API_KEY) headers['x-api-key'] = API_KEY
+  if (useKey) headers['x-api-key'] = API_KEY
 
   const res = await fetch(url, { headers })
+  // A rejected key shouldn't take the whole app down: warn once and continue keyless.
+  if (useKey && (res.status === 401 || res.status === 403)) {
+    console.warn('MBTA rejected VITE_MBTA_API_KEY. Check the key in .env. Continuing without it.')
+    useKey = false
+    return get(path, params)
+  }
   if (res.status === 429) throw new Error('MBTA rate limit hit. Try again in a minute.')
   if (!res.ok) throw new Error(`MBTA API error ${res.status}`)
   return res.json()
