@@ -82,7 +82,7 @@ function App() {
       )}
 
       {tab === "alerts" && <AlertsView alerts={alerts} />}
-      {tab === "analytics" && <AnalyticsView />}
+      {tab === "analytics" && <AnalyticsView vehicles={vehicles} alerts={alerts} />}
       
     </main>
   );

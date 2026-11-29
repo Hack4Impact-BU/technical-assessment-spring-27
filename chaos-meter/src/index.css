@@ -142,3 +142,34 @@ body {
 .nowrap {
   white-space: nowrap;
 }
+
+.stat-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px;
+  border: 1px solid #eee;
+  border-radius: 8px;
+}
+
+.stat-value {
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.stat-label {
+  color: #666;
+  font-size: 0.9rem;
+}
+
+.chart-box {
+  width: 100%;
+  min-width: 0;
+}
