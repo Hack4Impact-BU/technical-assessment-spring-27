@@ -311,7 +311,7 @@ export default function Analytics() {
 
                         {/* Overall MBTA Chaos Score */}
                         <ChaosMeter
-                            name="System-wide Chaos Score"
+                            name="System Chaos Score"
                             score={overallChaosScore}
                             chaosLevel={overallChaosLevel.level}
                             chaosColor={overallChaosLevel.color}
