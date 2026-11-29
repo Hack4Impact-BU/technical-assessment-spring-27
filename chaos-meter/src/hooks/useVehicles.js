@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from 'react'
 const API_KEY = import.meta.env.VITE_MBTA_API_KEY
 const VEHICLES_URL =
   `https://api-v3.mbta.com/vehicles?filter[route_type]=0,1&include=stop,route&api_key=${API_KEY}`
-const REFRESH_MS = 10000
+const REFRESH_MS = 5000
 
 export function useVehicles(autoRefresh) {
   const [vehicles, setVehicles] = useState([])

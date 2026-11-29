@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { NavLink, Route, Routes } from 'react-router'
 import { useVehicles } from './hooks/useVehicles'
 import { useAlerts } from './hooks/useAlerts'
@@ -6,9 +6,17 @@ import MapView from './views/MapView'
 import AlertsView from './views/AlertsView'
 import AnalyticsView from './views/AnalyticsView'
 
+function getInitialTheme() {
+  const saved = localStorage.getItem('theme')
+  if (saved === 'light' || saved === 'dark') return saved
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+}
+
 function App() {
   const [autoRefresh, setAutoRefresh] = useState(true)
-    const {
+  const [theme, setTheme] = useState(getInitialTheme)
+
+  const {
     vehicles,
     stopsById,
     routesById,
@@ -20,15 +28,27 @@ function App() {
 
   const error = vehiclesError ?? alertsError
 
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    localStorage.setItem('theme', theme)
+  }, [theme])
+
   function refresh() {
     refreshVehicles()
     refreshAlerts()
   }
 
+  function toggleTheme() {
+    setTheme((current) => (current === 'dark' ? 'light' : 'dark'))
+  }
+
   return (
     <>
       <header className="app-header">
-        <h1>Chaos Meter</h1>
+        <div className="brand">
+          <h1>🚇 Chaos Meter</h1>
+          <p className="tagline">Live MBTA trains, alerts, and just how messy the T is right now.</p>
+        </div>
 
         <nav className="nav">
           <NavLink to="/" end>Live Map</NavLink>
@@ -44,11 +64,14 @@ function App() {
               checked={autoRefresh}
               onChange={(e) => setAutoRefresh(e.target.checked)}
             />
-            Auto-refresh every 10s
+            Auto-refresh
           </label>
           <span>
             {lastUpdated ? `Updated ${lastUpdated.toLocaleTimeString()}` : 'Loading trains…'}
           </span>
+          <button onClick={toggleTheme} aria-label="Toggle dark mode">
+            {theme === 'dark' ? '☀️' : '🌙'}
+          </button>
         </div>
       </header>
 
@@ -61,7 +84,7 @@ function App() {
             element={<MapView vehicles={vehicles} stopsById={stopsById} routesById={routesById} />}
           />
           <Route path="/alerts" element={<AlertsView alerts={alerts} />} />
-                    <Route
+          <Route
             path="/analytics"
             element={<AnalyticsView vehicles={vehicles} alerts={alerts} />}
           />
