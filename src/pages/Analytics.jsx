@@ -51,6 +51,11 @@ export default function Analytics() {
     const [refreshing, setRefreshing] = useState(false);
     const [lastRefreshed, setLastRefreshed] = useState(null);
 
+    // Track whether the screen is too narrow for horizontal chart labels
+    const [isSmallMobile, setIsSmallMobile] = useState(
+        () => window.innerWidth <= 480
+    );
+
     // Prevent overlapping requests and outdated responses
     const activeRequest = useRef(null);
 
@@ -195,6 +200,21 @@ export default function Analytics() {
 
     // Determine the classification of the overall Chaos Score
     const overallChaosLevel = getChaosLevel(overallChaosScore);
+
+    // Update chart label formatting when the screen size changes
+    useEffect(() => {
+        const mediaQuery = window.matchMedia("(max-width: 480px)");
+
+        function handleScreenChange(event) {
+            setIsSmallMobile(event.matches);
+        }
+
+        mediaQuery.addEventListener("change", handleScreenChange);
+
+        return () => {
+            mediaQuery.removeEventListener("change", handleScreenChange);
+        };
+    }, []);
 
     return (
         <section className="page">
@@ -418,11 +438,14 @@ export default function Analytics() {
 
                                     <XAxis
                                         dataKey="line"
-                                        stroke="#94A3B8"
-                                        tickLine={false}
-                                        axisLine={false}
-                                        tick={{ fontSize: 12 }}
                                         interval={0}
+                                        angle={isSmallMobile ? -45 : 0}
+                                        textAnchor={isSmallMobile ? "end" : "middle"}
+                                        height={isSmallMobile ? 50 : 30}
+                                        tick={{
+                                            fill: "#94A3B8",
+                                            fontSize: isSmallMobile ? 10 : 12
+                                        }}
                                     />
 
                                     <YAxis
@@ -629,7 +652,7 @@ export default function Analytics() {
                                         tickLine={false}
                                         axisLine={false}
                                         tick={{ fontSize: 12 }}
-                                        width={55}
+                                        width={70}
                                     />
 
                                     <Tooltip
