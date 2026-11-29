@@ -39,3 +39,23 @@ export function alertRelevance(
   }
   return unknown ? 'unknown' : 'indirect'
 }
+
+const RANK: Record<Relevance, number> = { none: 0, indirect: 1, unknown: 2, direct: 3 }
+
+/**
+ * An alert against a commute that changes trains (DEC-065): each leg is judged as its own
+ * commute, and the trip takes the strongest answer. A Red Line alert beyond the change at
+ * Park Street is "elsewhere on your route"; a Green Line suspension on the stretch ridden
+ * after the change affects the trip.
+ */
+export function journeyRelevance(
+  alert: LineAlert,
+  legs: readonly { commute: Commute; stretch: ReadonlySet<string> | null }[],
+): Relevance {
+  let best: Relevance = 'none'
+  for (const leg of legs) {
+    const r = alertRelevance(alert, leg.commute, leg.stretch)
+    if (RANK[r] > RANK[best]) best = r
+  }
+  return best
+}

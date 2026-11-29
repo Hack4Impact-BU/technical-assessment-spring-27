@@ -23,7 +23,14 @@ interface Props {
    * anything (DEC-056).
    */
   alertStations?: ReadonlyMap<string, 'minor' | 'major'>
-  focus?: { stretch: CommuteFocus; color: string; marks?: string[]; markColor?: string } | null
+  focus?: {
+    stretch: CommuteFocus
+    color: string
+    /** Per path, when the stretch has more than one colour (a commute that changes lines). */
+    pathColors?: string[]
+    marks?: string[]
+    markColor?: string
+  } | null
 }
 
 /**
@@ -75,7 +82,7 @@ export const RouteLayer = memo(function RouteLayer({
             positions={path}
             interactive={false}
             pathOptions={{
-              color: focus.color,
+              color: focus.pathColors?.[i] ?? focus.color,
               weight: 6,
               opacity: 1,
               lineCap: 'round',

@@ -9,6 +9,7 @@ import {
   type CommuteDeparture,
 } from '../domain/commute'
 import { parseDepartures, type Departure } from '../domain/departures'
+import { parseArrivals } from '../domain/commuteLegs'
 import { endsBeforeDestination } from '../domain/commuteRoute'
 import { FEED_STALE_AFTER_MS } from '../domain/freshness'
 import { useLiveData } from './liveData'
@@ -43,7 +44,19 @@ export interface CommuteDepartures {
  * live train to show, so a normal day costs 4 requests a minute and nothing more (C7).
  * Only the commute on screen calls this, so other saved commutes cost nothing.
  */
-export function useCommuteDepartures(commute: Commute | null, now: number): CommuteDepartures {
+export function useCommuteDepartures(
+  commute: Commute | null,
+  now: number,
+  {
+    pollMs = PREDICTION_POLL_MS,
+    count = 3,
+  }: {
+    /** Later legs of a commute with changes are asked less often (DEC-065). */
+    pollMs?: number
+    /** How many departures to keep; later legs keep more, to find the connecting train. */
+    count?: number
+  } = {},
+): CommuteDepartures {
   const { paused } = useLiveData()
   const { data: network } = useNetwork()
   const key = commute ? [commute.stationId, commute.routeId, commute.directionId] : []
@@ -60,7 +73,7 @@ export function useCommuteDepartures(commute: Commute | null, now: number): Comm
         ),
       ),
     enabled: commute !== null,
-    refetchInterval: pollEvery(PREDICTION_POLL_MS, paused),
+    refetchInterval: pollEvery(pollMs, paused),
     retry: retryUnlessRateLimited,
     staleTime: 10_000,
   })
@@ -107,6 +120,7 @@ export function useCommuteDepartures(commute: Commute | null, now: number): Comm
     liveReaching,
     needTimetable ? reaching(timetable.data) : [],
     now,
+    count,
   )
   const fromLive = departures[0]?.source !== 'scheduled'
   const updatedAt = fromLive ? live.dataUpdatedAt || null : timetable.dataUpdatedAt || null
@@ -132,3 +146,32 @@ export function useCommuteDepartures(commute: Commute | null, now: number): Comm
 
   return { status, departures, updatedAt, stale, errorMessage }
 }
+
+/** Later legs of a commute are asked every 30 s rather than 15 s (DEC-065). */
+export const LATER_LEG_POLL_MS = 30_000
+
+/**
+ * When the trains of one leg reach the station where the rider changes (DEC-065): the
+ * MBTA's predictions there for that leg's route and direction, by trip. Asked every 30 s,
+ * only while a commute with a change is open.
+ */
+export function useArrivalsAt(
+  leg: Commute | null,
+  stationId: string | null,
+): { arrivals: Map<string, number>; failed: boolean } {
+  const { paused } = useLiveData()
+  const query = useQuery({
+    queryKey: ['commute-arrivals', stationId, leg?.routeId, leg?.directionId],
+    queryFn: async ({ signal }) =>
+      parseArrivals(
+        await fetchCommutePredictions(stationId!, leg!.routeId, leg!.directionId, signal),
+      ),
+    enabled: leg !== null && stationId !== null,
+    refetchInterval: pollEvery(LATER_LEG_POLL_MS, paused),
+    retry: retryUnlessRateLimited,
+    staleTime: 20_000,
+  })
+  return { arrivals: query.data ?? EMPTY, failed: query.isError && !query.data }
+}
+
+const EMPTY = new Map<string, number>()

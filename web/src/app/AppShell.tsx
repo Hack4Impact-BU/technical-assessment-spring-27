@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Outlet, useLocation } from 'react-router'
 import { CloseIcon } from '../components/Icons'
 import { LineStatusBadges } from '../components/LineStatusBadges'
+import { SubwayChaos } from '../components/SubwayChaos'
 import { LineTree } from '../components/LineTree'
 import { MyCommutes } from '../components/MyCommutes'
 import { TrainCard } from '../components/TrainCard'
@@ -47,6 +48,7 @@ function SidebarContent({ onVehicleChosen }: { onVehicleChosen?: () => void }) {
   return (
     <>
       <LineStatusBadges />
+      <SubwayChaos />
       <MyCommutes onChosen={onVehicleChosen} />
       <LineTree onVehicleChosen={onVehicleChosen} />
     </>

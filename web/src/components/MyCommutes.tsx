@@ -1,4 +1,5 @@
-import { commuteToward } from '../domain/commute'
+import { commuteToward, type Commute } from '../domain/commute'
+import { finalDestination, legsOf } from '../domain/commuteLegs'
 import { routeColor } from '../domain/lines'
 import { useSavedCommutes } from '../hooks/useSavedCommutes'
 import { useViewParams } from '../hooks/useViewParams'
@@ -47,7 +48,7 @@ export function MyCommutes({ onChosen }: { onChosen?: () => void }) {
                   <span
                     aria-hidden="true"
                     className="absolute inset-y-0 left-0 w-1"
-                    style={{ background: routeColor(c.routeId) }}
+                    style={{ background: legColors(c) }}
                   />
                   <span className="min-w-0 flex-1">
                     <span className="text-fg block truncate text-[13px] font-semibold">
@@ -56,9 +57,7 @@ export function MyCommutes({ onChosen }: { onChosen?: () => void }) {
                       </span>
                       {c.name}
                     </span>
-                    <span className="text-fg-muted block truncate text-[11px]">
-                      {c.stationName} · toward {commuteToward(c)}
-                    </span>
+                    <span className="text-fg-muted block truncate text-[11px]">{subtitle(c)}</span>
                   </span>
                 </button>
               </li>
@@ -68,4 +67,22 @@ export function MyCommutes({ onChosen }: { onChosen?: () => void }) {
       )}
     </section>
   )
+}
+
+/** "Kendall/MIT · toward Alewife", or with changes "Kendall/MIT → Blandford Street · 1 change". */
+function subtitle(c: Commute): string {
+  const changes = c.transfers?.length ?? 0
+  if (changes === 0) return `${c.stationName} · toward ${commuteToward(c)}`
+  const end = finalDestination(c)?.name ?? ''
+  return `${c.stationName} → ${end} · ${changes === 1 ? '1 change' : `${changes} changes`}`
+}
+
+/** The left edge in each leg's line colour, top to bottom. */
+function legColors(c: Commute): string | undefined {
+  const colors = legsOf(c).map((l) => routeColor(l.commute.routeId) ?? '#1D2B44')
+  if (colors.length === 1) return colors[0]
+  const step = 100 / colors.length
+  return `linear-gradient(${colors
+    .map((col, i) => `${col} ${i * step}% ${(i + 1) * step}%`)
+    .join(', ')})`
 }

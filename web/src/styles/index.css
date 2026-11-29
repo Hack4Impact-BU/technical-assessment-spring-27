@@ -32,6 +32,7 @@
   --color-brand: #d2643c; /* logo, active-tab bar, focus ring */
   --color-accent: #a84b2a; /* emphasised text: next stop, countdown (5:1 on paper) */
   --color-select: #1d2b44; /* selection rings */
+  --color-ok: #24704a; /* Chaos Score "Smooth" (5:1 on chip, 6:1 on card) */
   --color-warn: #9a520a; /* minor issues, aging data */
   --color-danger: #b42318; /* major disruption, offline */
   --color-live: #3fcb86;

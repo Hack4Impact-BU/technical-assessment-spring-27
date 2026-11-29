@@ -126,6 +126,11 @@ Related: 02, 03, 04 (prediction evaluation), 05, 08, 10 (chart row)
   engineering and depend on volume and hosting cost. Monitor storage
   growth (08). No paid AI calls are needed for any of this.
 
+  Built: raw positions 14 days; runs, gaps and alert versions kept. The
+  free D1 plan's daily limits (100,000 rows written, 5 million read)
+  shape the storage: one row per run, not per report (DEC-064; budget
+  in 10, section 15).
+
 ======================================================================
 7. ACCEPTANCE CRITERIA
 ======================================================================
