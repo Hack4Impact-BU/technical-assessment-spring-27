@@ -27,7 +27,7 @@ export default function LiveMap() {
       <MapContainer center={BOSTON_CENTER} zoom={12} minZoom={10} maxZoom={18} zoomControl={false} className="map">
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a> · Data: MBTA'
-          url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+          url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
           subdomains="abcd"
         />
         <ZoomControl position="bottomright" />

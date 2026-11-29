@@ -3,7 +3,7 @@ import { fetchAlerts, fetchRoutes, fetchShapes, fetchVehicles } from '../api/mbt
 import { usePolling } from '../hooks/usePolling'
 import { LINES, lineForRoute } from '../constants/lines'
 
-const VEHICLE_INTERVAL = 15_000
+const VEHICLE_INTERVAL = 5_000
 const ALERT_INTERVAL = 60_000
 
 const TransitContext = createContext(null)

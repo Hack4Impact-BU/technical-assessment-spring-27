@@ -13,13 +13,23 @@ async function get(path, params = {}) {
   const headers = { Accept: 'application/vnd.api+json' }
   if (useKey) headers['x-api-key'] = API_KEY
 
-  const res = await fetch(url, { headers })
   // A rejected key shouldn't take the whole app down: warn once and continue keyless.
-  if (useKey && (res.status === 401 || res.status === 403)) {
+  // MBTA's 403 for a bad key has no CORS header, so the browser reports it as a
+  // network error (fetch throws) rather than a readable 403. Handle both.
+  const dropKey = () => {
     console.warn('MBTA rejected VITE_MBTA_API_KEY. Check the key in .env. Continuing without it.')
     useKey = false
     return get(path, params)
   }
+
+  let res
+  try {
+    res = await fetch(url, { headers })
+  } catch (err) {
+    if (useKey) return dropKey()
+    throw err
+  }
+  if (useKey && (res.status === 401 || res.status === 403)) return dropKey()
   if (res.status === 429) throw new Error('MBTA rate limit hit. Try again in a minute.')
   if (!res.ok) throw new Error(`MBTA API error ${res.status}`)
   return res.json()
