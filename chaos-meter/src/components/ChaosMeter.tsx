@@ -14,6 +14,10 @@ export default function ChaosMeter({ score }: ChaosMeterProps) {
 
   return (
     <div className="chaos-meter">
+      <div className="meter-topline">
+        <span>System pressure</span>
+        <span>Live index / 100</span>
+      </div>
       <div className="chaos-gauge">
         <PieChart width={220} height={120}>
           <Pie
@@ -26,21 +30,24 @@ export default function ChaosMeter({ score }: ChaosMeterProps) {
             innerRadius={70}
             outerRadius={100}
             stroke="none"
+            isAnimationActive={false} // draw the arc instantly, instead of re-sweeping it on every 15-second refresh
           >
             <Cell fill={score.color} />
-            <Cell fill="#E5E5E5" />
+            <Cell fill="#D8CCBA" />
           </Pie>
         </PieChart>
-        <div className="chaos-number">{score.total}</div>
+        <div className="chaos-number"><strong>{score.total}</strong><span>/100</span></div>
       </div>
 
-      <div>
+      <div className="meter-summary">
         <p className="chaos-label" style={{ color: score.color }}>{score.label}</p>
-        <ul className="chaos-breakdown">
-          <li>Alerts: {score.alerts}/50</li>
-          <li>Bunching: {score.bunching}/30</li>
-          <li>Long waits: {score.waits}/20</li>
-        </ul>
+        <p className="meter-note">Current pressure across the rapid transit network.</p>
+        {/* Each bar's width is that part's share of its own maximum: alerts out of 50, bunching out of 30, waits out of 20 */}
+        <div className="chaos-breakdown">
+          <span><i style={{ width: `${(score.alerts / 50) * 100}%` }} /><b>Alerts</b><em>{score.alerts}/50</em></span>
+          <span><i style={{ width: `${(score.bunching / 30) * 100}%` }} /><b>Bunching</b><em>{score.bunching}/30</em></span>
+          <span><i style={{ width: `${(score.waits / 20) * 100}%` }} /><b>Long waits</b><em>{score.waits}/20</em></span>
+        </div>
       </div>
     </div>
   );

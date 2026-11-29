@@ -67,8 +67,14 @@ export default function AnalyticsView({
   const severe = alerts.filter((a) => a.severity >= 7).length;
 
   return (
-    <section>
-      <h2>Line Analytics</h2>
+    <section className="content-section">
+      <div className="section-heading">
+        <div>
+          <span className="section-kicker">Operations report</span>
+          <h2>Line analytics</h2>
+        </div>
+        <p>Live network indicators<br />updated every 15 seconds</p>
+      </div>
 
       <div className="stat-cards">
         <div className="stat-card">

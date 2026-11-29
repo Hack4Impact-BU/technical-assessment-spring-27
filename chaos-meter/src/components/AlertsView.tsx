@@ -31,14 +31,36 @@ export default function AlertsView({ alerts }: AlertsViewProps) {
   const sortedAlerts = [...alerts].sort((a, b) => b.severity - a.severity);
 
   return (
-    <section>
-      <h2>Service Alerts</h2>
-      <p className="status">
-        {sortedAlerts.length} active transit alerts, most severe first.
-      </p>
+    <section className="content-section">
+      <div className="section-heading">
+        <div>
+          <span className="section-kicker">System bulletin</span>
+          <h2>Service alerts</h2>
+        </div>
+        <p><strong>{sortedAlerts.length}</strong> active notices<br />ranked by severity</p>
+      </div>
+
+      {/* Decorative signal mast and summary line */}
+      <div className="signal-bulletin">
+        <div className="signal-mast" aria-hidden="true">
+          <span className="signal-lamp signal-lamp--stop" />
+          <span className="signal-lamp signal-lamp--caution" />
+          <span className="signal-lamp signal-lamp--clear" />
+          <i />
+        </div>
+        <div className="signal-copy">
+          <span>Signal control / active notices</span>
+          <strong>{sortedAlerts.length === 0 ? "All lines operating normally" : `${sortedAlerts.length} notices need rider attention`}</strong>
+        </div>
+        <div className="track-status" aria-hidden="true">
+          <span><i /> Track 01</span>
+          <span><i /> Track 02</span>
+          <b>Dispatch live</b>
+        </div>
+      </div>
 
       {sortedAlerts.length === 0 ? (
-        <p>No active transit alerts. The T is running normally, for now. </p>
+        <div className="empty-state"><span>Clear</span><p>No active transit alerts. The T is running normally, for now.</p></div>
       ) : (
         <div className="table-wrap">
           <table className="alerts-table">
@@ -47,18 +69,20 @@ export default function AlertsView({ alerts }: AlertsViewProps) {
                 <th>Severity</th>
                 <th>Line</th>
                 <th>Effect</th>
+                <th>Service notice</th>
                 <th>Active</th>
               </tr>
             </thead>
             <tbody>
               {sortedAlerts.map((a) => (
                 <tr key={a.id}>
-                  <td>
+                  {/* data-label is shown as each field's label when the table turns into cards on phones */}
+                  <td data-label="Severity">
                     <span className={`severity severity--${severityLevel(a.severity)}`}>
                       {a.severity}
                     </span>
                   </td>
-                  <td>
+                  <td data-label="Line">
                     <div className="route-tags">
                       {a.routes.map((r) => (
                         <span key={r} className="route-tag" style={{ background: routeColor(r) }}>
@@ -67,9 +91,9 @@ export default function AlertsView({ alerts }: AlertsViewProps) {
                       ))}
                     </div>
                   </td>
-                  <td>{formatEffect(a.effect)}</td>
-                  <td className="alert-header">{a.header}</td>
-                  <td className="nowrap">{formatActive(a)}</td>
+                  <td data-label="Effect">{formatEffect(a.effect)}</td>
+                  <td data-label="Notice" className="alert-header">{a.header}</td>
+                  <td data-label="Active" className="nowrap">{formatActive(a)}</td>
                 </tr>
               ))}
             </tbody>

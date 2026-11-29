@@ -49,7 +49,7 @@ export default function CommuteView() {
   const [stations, setStations] = useState<Station[]>([]);
   const [choice, setChoice] = useState("");
   const [arrivals, setArrivals] = useState<Record<string, Arrival[]>>({});
-  const [now, setNow] = useState(Date.now());
+  const [now, setNow] = useState(() => Date.now());
   const [error, setError] = useState<string | null>(null);
 
   // 1. Save to localStorage every time the list changes
@@ -104,10 +104,34 @@ export default function CommuteView() {
   const options = stations.filter((s) => !saved.some((x) => x.id === s.id));
 
   return (
-    <section>
-      <h2>My Commute</h2>
-      <p className="status">Save the stations you use to see live countdowns to the next trains. (Saved in this browser.)</p>
+    <section className="content-section">
+      <div className="section-heading">
+        <div>
+          <span className="section-kicker">Personal departures</span>
+          <h2>My commute</h2>
+        </div>
+        <p>Saved in this browser<br />countdowns update live</p>
+      </div>
+      <p className="section-intro">Build your daily departure board. Save the stations you use most and keep the next trains within sight.</p>
       {error && <p className="status">{error}</p>}
+
+      {/* Decorative banner with a drawn subway front */}
+      <div className="departure-marquee" aria-hidden="true">
+        <div className="subway-front">
+          <span className="subway-window" />
+          <span className="subway-window" />
+          <i />
+          <i />
+        </div>
+        <div className="departure-marquee-copy">
+          <span>Passenger information</span>
+          <strong>Your daily departure board</strong>
+        </div>
+        <div className="platform-arrow">
+          <small>To trains</small>
+          <b>→</b>
+        </div>
+      </div>
 
       <div className="commute-picker">
         <select value={choice} onChange={(e) => setChoice(e.target.value)} aria-label="Choose a station">
@@ -119,21 +143,39 @@ export default function CommuteView() {
           ))}
         </select>
         <button type="button" onClick={addStation} disabled={!choice}>
-          Add
+          Add station
         </button>
       </div>
 
       {saved.length === 0 ? (
-        <p className="status">No stations saved yet. Pick one above to start.</p>
+        <div className="empty-state"><span>Start</span><p>No stations saved yet. Choose your first station above.</p></div>
       ) : (
-        <div className="commute-list">
-          {saved.map((station) => {
+        <>
+          {/* Only shown on phones, where the tickets become a swipeable row */}
+          <div className="mobile-ticket-guide" aria-hidden="true">
+            <span>{saved.length} saved {saved.length === 1 ? "station" : "stations"}</span>
+            <span>Swipe to browse →</span>
+          </div>
+          <div className="commute-list">
+          {saved.map((station, stationIndex) => {
             const list = arrivals[station.id];
             const groups = list ? groupArrivals(list, now) : [];
+            const ticketNumber = String(stationIndex + 1).padStart(2, "0"); // 1 -> "01"
             return (
               <article key={station.id} className="commute-card">
+                {/* Coloured ticket stub on the left */}
+                <div className="ticket-stub" aria-hidden="true">
+                  <span>MBTA</span>
+                  <b>{ticketNumber}</b>
+                  <small>Live<br />board</small>
+                </div>
                 <header className="commute-card-header">
-                  <h3>{station.name}</h3>
+                  <div className="station-title">
+                    <div>
+                      <span className="station-code">Saved station</span>
+                      <h3>{station.name}</h3>
+                    </div>
+                  </div>
                   <button type="button" onClick={() => removeStation(station.id)} aria-label={`Remove ${station.name}`}>
                     Remove
                   </button>
@@ -158,10 +200,15 @@ export default function CommuteView() {
                     ))}
                   </ul>
                 )}
+                <footer className="station-ticket-footer">
+                  <span><i /> Live station feed</span>
+                  <b>{station.id}</b>
+                </footer>
               </article>
             );
           })}
-        </div>
+          </div>
+        </>
       )}
     </section>
   );
