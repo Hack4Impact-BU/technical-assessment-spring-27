@@ -11,6 +11,7 @@
   --color-line-silver: #7c878e;
   --color-line-purple: #80276c;
   --font-sans: "Avenir Next", Avenir, "Segoe UI", sans-serif;
+  --font-display: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
 }
 
 @layer base {
@@ -52,6 +53,48 @@
     box-shadow: 0 12px 40px rgb(57 42 30 / 7%);
   }
 
+  .line-tinted-card {
+    background-color: color-mix(
+      in srgb,
+      var(--line-card-color) 24%,
+      var(--color-paper)
+    );
+    border-color: color-mix(
+      in srgb,
+      var(--line-card-color) 32%,
+      rgb(41 35 31 / 10%)
+    );
+    transition:
+      background-color 220ms ease,
+      border-color 220ms ease;
+  }
+
+  .line-tinted-inner-card {
+    background-color: color-mix(
+      in srgb,
+      var(--line-card-color) 12%,
+      rgb(255 255 255 / 82%)
+    );
+    border-color: color-mix(
+      in srgb,
+      var(--line-card-color) 24%,
+      rgb(41 35 31 / 10%)
+    );
+  }
+
+  .line-tinted-detail {
+    background-color: color-mix(
+      in srgb,
+      var(--line-card-color) 10%,
+      rgb(233 215 200 / 30%)
+    );
+  }
+
+  .transit-panel-height {
+    height: min(70vh, 720px);
+    min-height: 420px;
+  }
+
   .section-eyebrow {
     @apply text-xs font-bold uppercase tracking-[0.18em] text-ink/50;
   }
@@ -67,5 +110,19 @@
   .select-control:focus-visible {
     border-color: var(--color-line-blue);
     box-shadow: 0 0 0 2px rgb(0 61 165 / 15%);
+  }
+
+  .map-tiles-muted .leaflet-tile {
+    filter: grayscale(65%) saturate(65%) brightness(1.05);
+  }
+
+  .vehicle-map-pin-container {
+    border: 0;
+    background: transparent;
+  }
+
+  .vehicle-map-pin-svg {
+    display: block;
+    filter: drop-shadow(0 1px 2px rgb(41 35 31 / 35%));
   }
 }
