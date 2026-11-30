@@ -1,0 +1,142 @@
+/* Layout styles. Colors, fonts, and buttons come from Material UI (see the theme in main.jsx). */
+
+/* The whole screen: the top bar, then the map area under it */
+.page {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* The Charlie logo, next to the title */
+.logo {
+  height: 36px;
+  margin-right: 10px;
+}
+
+/* The left side (logo + title) and the empty right side of the top bar.
+   flex: 1 makes both sides the same width, so the tabs end up exactly in the middle. */
+.side {
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+
+/* The tabs, in the middle of the top bar */
+.tabs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto; /* scroll sideways on narrow phone screens */
+}
+
+/* Everything under the top bar. flex: 1 makes it fill the rest of the screen. */
+.map-area {
+  flex: 1;
+  position: relative; /* lets the pieces below float on top of the map */
+}
+
+/* Leaflet maps need a size, or they show up 0px tall */
+.map {
+  height: 100%;
+}
+
+/* The pieces that float on top of the map. z-index: 1000 keeps them above it. */
+.filters,
+.panel,
+.controls,
+.about,
+.error {
+  position: absolute;
+  z-index: 1000;
+}
+
+.filters {
+  top: 12px;
+  left: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: calc(100% - 24px); /* never wider than the screen */
+}
+
+.panel {
+  top: 60px; /* just below the line filter chips */
+  left: 12px;
+  max-height: calc(100% - 130px); /* only as tall as what's inside, but leaves room for the chips and refresh controls */
+  width: 400px;
+  max-width: calc(100% - 24px);
+  padding: 16px;
+  overflow-y: auto; /* scroll inside the panel if it's too long */
+}
+
+.controls {
+  bottom: 12px;
+  left: 12px;
+  padding: 4px 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* The project description in the top-right corner */
+.about {
+  top: 12px;
+  right: 12px;
+  width: 260px;
+  padding: 12px;
+}
+
+/* Errors show at the bottom, in the middle */
+.error {
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%); /* shifts it back by half its width, so it's centered */
+}
+
+/* Phone screens: hide the description so it doesn't cover the line filters,
+   and start the panel lower, because the chips wrap onto more rows */
+@media (max-width: 700px) {
+  .about {
+    display: none;
+  }
+
+  .panel {
+    top: 110px;
+    max-height: calc(100% - 180px);
+  }
+}
+
+/* Inside the panel */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 12px 0;
+}
+
+.alert-item {
+  border-bottom: 1px solid #ddd;
+  padding: 8px 0;
+}
+
+.stop-card {
+  margin-top: 12px;
+}
+
+/* "station issue" becomes "Station Issue" */
+.capitalize {
+  text-transform: capitalize;
+}
+
+/* The panel fades in when you open a tab */
+.fade-in {
+  animation: fade-in 0.25s;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
