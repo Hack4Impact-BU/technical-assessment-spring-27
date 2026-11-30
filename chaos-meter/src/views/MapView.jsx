@@ -3,7 +3,7 @@ import VehicleMap from '../components/VehicleMap'
 import LineFilter from '../components/LineFilter'
 import { LINES, getLineId } from '../lines'
 
-function MapView({ vehicles, stopsById, routesById }) {
+function MapView({ vehicles, stopsById, routesById, shapes }) {
   const [selectedLines, setSelectedLines] = useState(LINES.map((line) => line.id))
   const [search, setSearch] = useState('')
 
@@ -26,6 +26,8 @@ function MapView({ vehicles, stopsById, routesById }) {
     return stopName.toLowerCase().includes(query) || routeId.toLowerCase().includes(query)
   })
 
+  const visibleShapes = shapes.filter((shape) => selectedLines.includes(getLineId(shape.routeId)))
+
   return (
     <section>
       <LineFilter selectedLines={selectedLines} onToggle={toggleLine} />
@@ -41,7 +43,12 @@ function MapView({ vehicles, stopsById, routesById }) {
         <span>Showing {filteredVehicles.length} of {vehicles.length} trains</span>
       </div>
 
-      <VehicleMap vehicles={filteredVehicles} stopsById={stopsById} routesById={routesById} />
+      <VehicleMap
+        vehicles={filteredVehicles}
+        stopsById={stopsById}
+        routesById={routesById}
+        shapes={visibleShapes}
+      />
     </section>
   )
 }

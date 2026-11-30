@@ -1,8 +1,7 @@
-import { MapContainer, TileLayer, CircleMarker, Popup } from 'react-leaflet'
+import { MapContainer, TileLayer, CircleMarker, Popup, Pane, Polyline } from 'react-leaflet'
 import { getLineColor } from '../lines'
 
 const BOSTON = [42.3601, -71.0589]
-
 
 const STATUS_TEXT = {
   IN_TRANSIT_TO: 'In transit to',
@@ -10,14 +9,26 @@ const STATUS_TEXT = {
   STOPPED_AT: 'Stopped at',
 }
 
-
-function VehicleMap({ vehicles, stopsById, routesById }) {
+function VehicleMap({ vehicles, stopsById, routesById, shapes }) {
   return (
     <MapContainer center={BOSTON} zoom={12} className="vehicle-map">
-            <TileLayer
+      <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
+
+      {/* Route lines go in their own pane underneath the trains, so they never
+          cover the dots, even after a line is filtered off and back on. */}
+      <Pane name="route-lines" style={{ zIndex: 350 }}>
+        {shapes.map((shape) => (
+          <Polyline
+            key={shape.id}
+            positions={shape.positions}
+            interactive={false}
+            pathOptions={{ color: getLineColor(shape.routeId), weight: 4, opacity: 0.55 }}
+          />
+        ))}
+      </Pane>
 
       {vehicles.map((v) => {
         const { latitude, longitude, current_status, label, updated_at, direction_id } = v.attributes
@@ -40,7 +51,7 @@ function VehicleMap({ vehicles, stopsById, routesById }) {
               fillOpacity: 1,
             }}
           >
-              <Popup>
+            <Popup>
               <strong>{lineName}</strong>
               {destination && <> → {destination}</>}
               <br />

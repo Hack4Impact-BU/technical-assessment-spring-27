@@ -378,3 +378,118 @@ details summary {
     min-height: 0;
   }
 }
+/* ---------- My Commute ---------- */
+.commute-muted {
+  color: var(--text-muted);
+  margin: 0.25rem 0 0.75rem;
+}
+
+.station-picker {
+  max-width: 800px;
+  margin-bottom: 1rem;
+}
+
+.station-picker .search {
+  width: 100%;
+}
+
+.station-matches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.station-matches button {
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.35rem 0.9rem;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.station-matches button:hover {
+  background: var(--hover);
+}
+
+.commute-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.75rem;
+  max-width: 1000px;
+}
+
+.commute-card {
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.commute-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.commute-card-header h3 {
+  margin: 0;
+}
+
+.remove-button {
+  font: inherit;
+  color: var(--text-muted);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0.25rem 0.5rem;
+  border-radius: 6px;
+}
+
+.remove-button:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.departure-list {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+}
+
+.departure {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.45rem 0 0.45rem 0.6rem;
+  border-left: 4px solid var(--line-color);
+  border-bottom: 1px solid var(--border);
+}
+
+.departure:last-child {
+  border-bottom: none;
+}
+
+.departure-line {
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+.departure-headsign {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.departure-time {
+  font-family: 'Space Grotesk', 'Inter', sans-serif;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
