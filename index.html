@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Live MBTA vehicles, route maps, and service alerts for Greater Boston.">
+  <title>Boston Transit Chaos Meter</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./commute.js"></script>
+</head>
+<body>
+  <main>
+    <header class="brand">
+      <span aria-hidden="true">T</span>
+      <strong>Boston Transit</strong>
+    </header>
+
+    <section class="hero">
+      <div>
+        <h1>T Pal<span>.</span></h1>
+        <p>Track your ride and see what’s disrupting service across Greater Boston.</p>
+      </div>
+      <div class="summary" aria-live="polite">
+        <span id="summary-line">All lines</span>
+        <strong id="alert-count">—</strong>
+        <span id="alert-label">Loading alerts…</span>
+      </div>
+    </section>
+
+    <nav aria-label="Dashboard views">
+      <button type="button" data-view="map-view" aria-pressed="true">Live Map</button>
+      <button type="button" data-view="alerts-view" aria-pressed="false">Service Alerts</button>
+      <button type="button" data-view="analytics-view" aria-pressed="false">Line Analytics</button>
+    </nav>
+
+    <div class="panel">
+      <div class="toolbar">
+        <div class="line-controls">
+          <label for="line">Transit line</label>
+          <select id="line"><option value="all">All lines</option></select>
+          <button id="refresh" type="button">Refresh data</button>
+        </div>
+        <span id="feed-status" role="status">Loading vehicles…</span>
+      </div>
+      <p id="notice" class="notice" role="status" hidden></p>
+
+      <section id="map-view" aria-label="Live map">
+        <details class="overlays">
+          <summary>Route overlays</summary>
+          <fieldset id="overlay-options">
+            <legend class="sr-only">Route paths to show on the map</legend>
+          </fieldset>
+        </details>
+        <p id="overlay-status" class="overlay-status" role="status" hidden></p>
+        <div id="map" aria-label="Map of Greater Boston"></div>
+        <p id="empty-map" class="notice" hidden>No vehicles reporting for this selection.</p>
+      </section>
+
+      <section id="alerts-view" class="content" aria-labelledby="alerts-heading" hidden>
+        <h2 id="alerts-heading">Active service alerts</h2>
+        <p id="empty-alerts">Loading alerts…</p>
+        <div class="table-scroll">
+          <table id="alerts-table" hidden>
+            <thead>
+              <tr><th scope="col">Disruption</th><th scope="col">Routes</th><th scope="col">Severity</th></tr>
+            </thead>
+            <tbody id="alert-rows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="analytics-view" class="content" aria-labelledby="analytics-heading" hidden>
+        <h2 id="analytics-heading">Vehicles reporting by line</h2>
+        <p id="empty-chart">Loading vehicle counts…</p>
+        <ul id="chart" aria-label="Vehicle counts by line" hidden></ul>
+      </section>
+    </div>
+
+    <footer>
+      <a href="https://api-v3.mbta.com/">MBTA V3 API</a>
+      <span>Vehicle and alert feeds refresh every 30 seconds</span>
+    </footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,368 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700&family=Space+Grotesk:wght@600;700&display=swap');
+
+:root {
+  font-family: "DM Sans", system-ui, sans-serif;
+  color: #182434;
+  background: #f6f5f0;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  border-top: 6px solid;
+  border-image: linear-gradient(
+    90deg, #da291c 20%, #ed8b00 20% 40%, #00843d 40% 60%,
+    #003da5 60% 80%, #80276c 80%
+  ) 1;
+}
+
+main { width: min(1200px, 100% - 48px); margin: auto; }
+
+.brand, .hero, .toolbar, .line-controls, footer {
+  display: flex;
+  gap: 12px;
+}
+
+.brand {
+  align-items: center;
+  padding: 20px 0;
+  border-bottom: 1px solid #d6d9d5;
+}
+
+.brand span {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #182434;
+  color: white;
+  font: 700 23px "Space Grotesk", sans-serif;
+}
+
+.hero {
+  justify-content: space-between;
+  align-items: end;
+  padding: 34px 0 26px;
+}
+
+.hero p { color: #4d5c67; margin: 14px 0 0; }
+h1, h2 { font-family: "Space Grotesk", system-ui, sans-serif; }
+
+h1 {
+  margin: 0;
+  font-size: clamp(2.5rem, 7.5vw, 5.5rem);
+  line-height: .98;
+  letter-spacing: -.075em;
+}
+
+h1 span { color: #00843d; }
+h2 { margin: 0 0 18px; }
+
+.summary {
+  min-width: 160px;
+  display: grid;
+  gap: 2px;
+  background: #172b25;
+  color: #edf9f1;
+  border-radius: 12px;
+  padding: 12px 18px;
+  font-size: .875rem;
+}
+
+.summary strong {
+  color: #91ebae;
+  font: 700 2.4rem/1 "Space Grotesk", sans-serif;
+}
+
+button, select {
+  font: inherit;
+  font-weight: 700;
+  padding: 8px 12px;
+  color: inherit;
+  background: white;
+  border: 1px solid #a8b2b9;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+button:disabled { opacity: .65; cursor: wait; }
+
+:where(button, select, summary, input, a):focus-visible {
+  outline: 3px solid #003da5;
+  outline-offset: 3px;
+}
+
+nav { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 12px; }
+nav button { background: transparent; border-color: transparent; }
+nav button:hover { background: #e7eae4; }
+nav button[aria-pressed="true"] { background: #182434; color: white; }
+
+.panel {
+  border: 1px solid #d6d9d5;
+  border-radius: 12px;
+  overflow: hidden;
+  background: white;
+}
+
+.toolbar {
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  border-bottom: 1px solid #e2e6e4;
+}
+
+.line-controls { align-items: center; flex-wrap: wrap; gap: 8px; }
+.line-controls label { font-weight: 700; }
+#refresh { white-space: nowrap; }
+#feed-status, footer { color: #4d5c67; font-size: .875rem; }
+
+.overlays {
+  padding: 10px 16px;
+  background: #f8faf8;
+  border-bottom: 1px solid #e2e6e4;
+}
+
+.overlays summary { width: fit-content; font-weight: 700; cursor: pointer; }
+
+#overlay-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 10px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.overlay-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  cursor: pointer;
+}
+
+.overlay-swatch { width: 14px; height: 4px; border-radius: 2px; }
+.overlay-status { margin: 0; padding: 8px 16px; background: #f8faf8; }
+#map { height: clamp(330px, 55vh, 650px); background: #e4ece8; }
+
+.vehicle-dot {
+  border: 2px solid white;
+  border-radius: 50%;
+  box-shadow: 0 1px 4px #18243480;
+}
+
+.dot-fill { height: 100%; border-radius: inherit; }
+.content { padding: 16px 24px 24px; }
+.table-scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; text-align: left; }
+td, th { padding: 10px 12px; border-bottom: 1px solid #e2e6e4; vertical-align: top; }
+td:last-child { white-space: nowrap; }
+
+.notice { margin: 0; padding: 12px 16px; background: #fff2cc; }
+#empty-map { background: #f8faf8; }
+
+#chart { padding: 0; list-style: none; display: grid; gap: 10px; }
+#chart li { display: grid; grid-template-columns: 8rem 1fr 2.5rem; gap: 12px; align-items: center; }
+#chart strong { text-align: right; }
+.track { height: 12px; background: #ebeeed; border-radius: 999px; }
+.bar { height: 100%; border-radius: inherit; transition: width .25s ease; }
+.muted .bar { opacity: .45; }
+
+footer { justify-content: space-between; flex-wrap: wrap; padding: 16px 0 24px; }
+footer a { color: #344f68; }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  main { width: calc(100% - 24px); }
+  .hero { flex-direction: column; align-items: start; padding-top: 24px; }
+  .summary { display: flex; align-items: center; gap: 8px; }
+  .summary strong { font-size: 1.25rem; }
+  nav button { font-size: .875rem; padding-inline: 8px; }
+  .line-controls label { flex-basis: 100%; }
+  .content { padding: 14px; }
+  td, th { padding: 8px; }
+  #chart li { grid-template-columns: 7rem 1fr 2rem; gap: 6px; font-size: .875rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar { transition: none; }
+}
+
+/* Put a route-colored stripe beside each alert headline. */
+.alert-row > td:first-child {
+  position: relative;
+  padding-inline-start: 18px;
+}
+
+.alert-row > td:first-child::before,
+.commute-card::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 5px;
+  background: var(--route-stripe, #a8b2b9);
+}
+
+.alert-row > td:first-child::before {
+  inset-block: 6px;
+  border-radius: 4px;
+}
+
+/* Match the station search to the dashboard controls. */
+.commute-panel label {
+  display: inline-block;
+  margin-bottom: 6px;
+  font-weight: 700;
+}
+
+#commute-search {
+  width: min(100%, 360px);
+  padding: 10px 12px;
+  border: 1px solid #a8b2b9;
+  border-radius: 8px;
+  color: inherit;
+  background: white;
+  font: inherit;
+}
+
+.commute-search-results {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.commute-search-results button {
+  text-align: start;
+}
+
+.commute-search-results button:disabled {
+  cursor: default;
+}
+
+.commute-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 12px;
+}
+
+.commute-card {
+  position: relative;
+  overflow: hidden;
+  padding: 16px 16px 16px 21px;
+  border: 1px solid #d6d9d5;
+  border-radius: 12px;
+  background: #f8faf8;
+}
+
+.commute-card h4 {
+  margin: 0 0 8px;
+  font: 700 1.125rem "Space Grotesk", system-ui, sans-serif;
+}
+
+.commute-card > button {
+  padding: 5px 9px;
+  font-size: .875rem;
+}
+
+.commute-card > p {
+  margin: 12px 0 0;
+  color: #4d5c67;
+}
+
+.commute-card > p:empty,
+.commute-arrivals:empty {
+  display: none;
+}
+
+.commute-arrivals {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.commute-arrivals li {
+  padding: 7px 9px;
+  border-radius: 6px;
+  background: white;
+}
+
+/* Let the map fill the browser while keeping the header aligned. */
+main:has(#map-view:not([hidden])) {
+  width: 100%;
+}
+
+main:has(#map-view:not([hidden])) > :is(header, .hero, nav, footer) {
+  width: min(1200px, calc(100% - 48px));
+  margin-inline: auto;
+}
+
+main:has(#map-view:not([hidden])) .brand {
+  padding-block: 12px;
+}
+
+main:has(#map-view:not([hidden])) .hero {
+  padding-block: 18px 14px;
+}
+
+main:has(#map-view:not([hidden])) h1 {
+  font-size: clamp(2.25rem, 5vw, 4rem);
+}
+
+main:has(#map-view:not([hidden])) .hero p {
+  margin-top: 8px;
+}
+
+.panel:has(#map-view:not([hidden])) {
+  border-inline: 0;
+  border-radius: 0;
+}
+
+#map {
+  height: clamp(400px, 72svh, 1100px);
+}
+
+@media (max-width: 600px) {
+  main:has(#map-view:not([hidden])) > :is(header, .hero, nav, footer) {
+    width: calc(100% - 24px);
+  }
+
+  #map {
+    height: max(340px, 62svh);
+  }
+}
+
+h1 span {
+  animation: mbta-dot 6s ease-in-out infinite;
+}
+
+@keyframes mbta-dot {
+  0%, 100% { color: #da291c; } /* Red */
+  20%      { color: #ed8b00; } /* Orange */
+  40%      { color: #00843d; } /* Green */
+  60%      { color: #003da5; } /* Blue */
+  80%      { color: #80276c; } /* Commuter Rail */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  h1 span {
+    animation: none;
+  }
+}
