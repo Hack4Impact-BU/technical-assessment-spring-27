@@ -55,7 +55,7 @@ Every substantive statement in these files carries one of these labels.
 | `[OPEN]` | A question that has not been answered. |
 | `[MOCK]` | Illustrative numbers, times, or scenarios. Not live data and not measured results. |
 
-Feature verification status is tracked separately in `10_assessment_audit.txt`. At this baseline every feature is `NOT STARTED`.
+Feature verification status is tracked separately in `10_assessment_audit.txt`.
 
 ## Sources
 
@@ -70,8 +70,9 @@ Feature verification status is tracked separately in `10_assessment_audit.txt`. 
    - MBTA transit-performance repository, https://github.com/mbta/transit-performance . Confirmed MIT-licensed and archived (read-only) on March 4, 2026.
    - MBTA V3 API specification, https://api-v3.mbta.com/docs/swagger/swagger.json (paths, vehicle and prediction attributes, API-key and rate-limit notes).
 
-## Status (November 25, 2026)
+## Status (November 29, 2026)
 
 - The app, **EnRoute** (formerly Chaos Meter), is built in `web/` and live at https://enrouteboston.vercel.app.
-- Requirements R1-R8 are verified; R9 awaits the merge of `sprint-3/polish`, and R10 the PR and recording. See section 9 of `10_assessment_audit.txt`.
+- Requirements R1-R9 are verified (section 9 of `10_assessment_audit.txt`); R10, the submission PR with its screen recording, is in progress.
+- Sprints 4-7 (My Commute, alerts, the collector, baselines and the experimental Chaos Score) are built and merged; see sections 10-17 of the audit. Sprints 8-9 are considered for future expansion (DEC-063, DEC-067).
 - Decisions DEC-020 to DEC-039 in `12_decision_log.txt` cover the stack, the design and the audit fixes.

@@ -21,22 +21,29 @@ EnRoute is a live MBTA subway dashboard: every Red, Orange, Blue and Green Line 
 - **Responsive:** on phones the sidebar moves to a drawer and the train card becomes a bottom sheet.
 - **Accessible:** keyboard access with visible focus, text contrast of at least 4.5:1, status never shown by colour alone, and reduced motion respected.
 
+Added after the assessment core (Sprints 4-7, the personal app):
+
+- **My Commute** (Sprint 4): save a stop, direction and destination on this device (no account). The card says when to leave, from live MBTA predictions with the timetable as a labelled fallback, and counts down the next departures. A commute can change trains up to twice (DEC-065): it uses the MBTA's prediction for your train at the change station to show the next train you can make ("with 8 min to spare").
+- **Service alerts** (Sprint 5): official alerts on the map and in Analytics, upcoming notices, and which ones affect a saved commute's stretch of line.
+- **History** (Sprints 6-7): a separate collector ([`../collector`](../collector/README.md)) records every train once a minute on Cloudflare, and eight weeks of MBTA LAMP history give what is normal for each line, direction and hour. Analytics shows "usually" counts and reliability by hour, always with the source.
+- **Chaos Score** (Sprint 7, experimental, model C-0.1): a 0-100 score for each line, the whole subway (also in the sidebar) and each commute, comparing now with what's normal: waiting, disruptions, unpredictability and trains running. Every score opens to its factors; it says "unknown" rather than guessing when evidence is thin.
+
 ## Stack
 
-| Layer                   | Tool                                            |
-| ----------------------- | ----------------------------------------------- |
-| Build and dev server    | Vite                                            |
-| UI and language         | React + TypeScript                              |
-| Views                   | React Router                                    |
-| Map                     | React Leaflet + Leaflet, Esri Dark Gray basemap |
-| Data fetching and cache | TanStack Query                                  |
-| Chart                   | Recharts                                        |
-| Styling                 | Tailwind CSS v4                                 |
-| Tests                   | Vitest                                          |
-| Lint and format         | oxlint + Prettier                               |
-| Hosting                 | Vercel (Root Directory `web`)                   |
+| Layer                   | Tool                                             |
+| ----------------------- | ------------------------------------------------ |
+| Build and dev server    | Vite                                             |
+| UI and language         | React + TypeScript                               |
+| Views                   | React Router                                     |
+| Map                     | React Leaflet + Leaflet, Esri Light Gray basemap |
+| Data fetching and cache | TanStack Query                                   |
+| Chart                   | Recharts                                         |
+| Styling                 | Tailwind CSS v4                                  |
+| Tests                   | Vitest                                           |
+| Lint and format         | oxlint + Prettier                                |
+| Hosting                 | Vercel (Root Directory `web`)                    |
 
-There is no backend and no API key: the browser calls the MBTA API directly (DEC-021).
+There is no API key: the browser calls the MBTA API directly (DEC-021). History and live gaps come from the collector, a separate Cloudflare Worker with a D1 database ([`../collector`](../collector/README.md)); if it is unavailable, the live features still work.
 
 ## Commands
 
@@ -85,5 +92,6 @@ Manual refresh is limited to once every 5 s. Polling stops while the tab is hidd
 
 ## Testing
 
-- `npm test` runs 43 unit tests on the data rules in `src/domain`.
+- `npm test` runs 168 tests: the data rules in `src/domain` and component tests for the commute form and the sidebar score. The collector has 57 more (`cd ../collector && npm test`).
+- Type check with `npx tsc -b`.
 - The audit of November 25, 2026 is recorded in section 9 of [`../docs/planning/10_assessment_audit.txt`](../docs/planning/10_assessment_audit.txt). It covers live-data checks, error states forced through a local stand-in API, contrast and keyboard checks.

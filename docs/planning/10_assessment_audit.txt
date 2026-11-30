@@ -27,7 +27,8 @@ R2  Polished, responsive UI with catchy title and apt description [Sprint 1; rec
             ... catchy title, apt description, cool fonts/colors ...
             any screen size".
     Planned: one responsive map and chart interface on desktop and phone.
-             Title "EnRoute"; description [OPEN]. Visual identity
+             Title "EnRoute"; description "Every MBTA subway train, live:
+             where it is, where it's headed and what's going wrong." Visual identity
              Decided: see DEC-030 and section 8 of 11_visual_mapping.txt.
     Depends: responsive app shell.
     Check: usable at phone (~375 px), tablet, desktop widths; title and
@@ -112,7 +113,8 @@ R10 Submission: fork, completed app, PR, screen recording, by deadline [Sprint 3
     Check: PR open against the assessment repository from the applicant's fork,
            template filled, recording link works without sign-in.
     Evidence: PR URL.
-    Status: NOT STARTED. Fork PR to the assessment repository and the screen recording.
+    Status: IN PROGRESS (Nov 29). Screen recording made and its link checked without sign-in;
+            the PR from the fork is being opened.
 
 ======================================================================
 2. EXTRA FEATURES (optional)
@@ -787,10 +789,15 @@ R10 Submission: fork, completed app, PR, screen recording, by deadline [Sprint 3
   the free D1 plan (section 15), commutes that change trains and the
   sidebar Chaos Score (section 16).
 
-  Not yet live, by design: the collector change of section 15 waits
-  for D1 to accept writes again (00:00 UTC); the rollout steps are in
-  section 15. Until then production collection is stopped (since 16:11
-  UTC) and the site shows the waiting factors as not measured.
+  Rolled out November 29 (00:39 UTC), after D1 accepted writes again:
+  migrations 0004 and 0005 applied, all 23,464 stored reports copied,
+  the new collector deployed. Checked: 1,262 of 1,263 runs since then
+  succeeded (the one failure was the old code running between the
+  migration and the deploy); D1 statistics for the day show 7 rows
+  written per run, about 10,100 a day against the free 100,000, as
+  estimated in section 15. Live gaps filled on every line; the Blue
+  Line was thin that evening because of a real MBTA shuttle. PR #9
+  merged into main. VERIFIED
 
   Considered for future expansion (DEC-067), in order: an hourly score
   history, score calibration, prediction-accuracy evaluation (part of

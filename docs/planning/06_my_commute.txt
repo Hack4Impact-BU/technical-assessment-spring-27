@@ -182,6 +182,6 @@ requirement (10).
     never stored or sent; DEC-048), otherwise the usual walk they typed.
   - Departures labelled LIVE or SCHEDULED, with a leave-time recommendation
     that says when it is based on the timetable.
-  - Not yet: alerts for the journey (Sprint 5), Commute Chaos Score
-    (Sprint 7), waiting, onboard and get-off tracking (Sprint 8, future
-    expansion, DEC-063).
+  - Added later: alerts for the journey (Sprint 5), the commute's Chaos
+    Score (Sprint 7) and changes of train (DEC-065). Not yet: waiting,
+    onboard and get-off tracking (Sprint 8, future expansion, DEC-063).
