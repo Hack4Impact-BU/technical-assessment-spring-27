@@ -1,6 +1,6 @@
 // Controls.tsx — the two control bars, both reading/writing the shared TransitContext:
 //   <LiveControls/>  Refresh button, Live on/off switch, and how fresh the data is
-//   <LineFilters/>   one chip per line (with a vehicle count) + All/Clear + search box
+//   <LineFilters/>   one chip per line (with a vehicle count) + Clear/Reset + search box
 
 import type { CSSProperties } from 'react'
 import { HAS_API_KEY } from '../api/mbta'

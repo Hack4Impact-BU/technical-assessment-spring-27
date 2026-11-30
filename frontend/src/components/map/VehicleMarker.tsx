@@ -84,7 +84,7 @@ function VehicleDetails({ vehicle, route }: Props) {
         <dt>Status</dt>
         <dd>{STATUS_LABEL[vehicle.currentStatus]}</dd>
         <dt>{vehicle.currentStatus === 'STOPPED_AT' ? 'At stop' : 'Next stop'}</dt>
-        <dd>{stopName}</dd>
+        <dd>{vehicle.stopId ? stopName : 'Unknown'}</dd>
         {vehicle.speed !== null && (
           <>
             <dt>Speed</dt>

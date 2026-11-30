@@ -17,7 +17,7 @@ export function TransitProvider({ children }: { children: ReactNode }) {
 
   const vehicleFeed = useVehicles(live, refreshToken)
   const alertsFeed = usePolledResource(fetchAlerts, { intervalMs: live ? 60_000 : null, refreshToken })
-  const routesFeed = usePolledResource(fetchRoutes) // routes basically never change: load once
+  const routesFeed = usePolledResource(fetchRoutes, { refreshToken }) // routes rarely change: load once (+ on Refresh)
 
   // useMemo caches a computed value and only recomputes when its dependencies change.
   const routes = useMemo(

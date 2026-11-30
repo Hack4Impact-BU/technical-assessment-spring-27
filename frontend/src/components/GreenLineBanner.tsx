@@ -31,7 +31,7 @@ export function GreenLineBanner() {
         <>
           <span className="green-answer">{answer}</span>
           <span className="green-detail">
-            {detail} <strong>{trains}</strong> trains rolling.
+            {detail} <strong>{trains}</strong> train{trains === 1 ? '' : 's'} rolling.
           </span>
         </>
       )}

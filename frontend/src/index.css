@@ -29,7 +29,6 @@
 body {
   margin: 0;
   min-height: 100vh;
-  background-repeat: no-repeat; /* the glows appear once, not tiled down short pages */
   font-family: var(--font-body);
   line-height: 1.5;
   color: var(--text);
@@ -38,6 +37,7 @@ body {
     radial-gradient(900px 360px at 0% -10%, color-mix(in srgb, var(--orange) 9%, transparent), transparent),
     radial-gradient(900px 360px at 100% -10%, color-mix(in srgb, var(--blue) 9%, transparent), transparent),
     var(--bg);
+  background-repeat: no-repeat; /* after the shorthand (which would reset it): glows appear once */
 }
 h1, h2, h3 { font-family: var(--font-display); line-height: 1.15; margin: 0; }
 :where(a) { color: var(--link); } /* :where() = zero specificity, so any class can override it */
