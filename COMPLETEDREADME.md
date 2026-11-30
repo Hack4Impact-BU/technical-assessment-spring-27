@@ -409,37 +409,6 @@ This reduces the amount of JavaScript required during the initial application lo
 - Responsive chart formatting.
 - Reduced-motion support for animations.
 
-### Lighthouse Audit
-
-The deployed application was evaluated using Google Chrome Lighthouse.
-
-| Category | Score |
-| --- | ---: |
-| Performance | 94/100 |
-| Accessibility | 100/100 |
-| Best Practices | 100/100 |
-| SEO | 100/100 |
-
-Lighthouse scores may vary depending on network conditions, device performance, browser configuration, and external API response times.
-
-## Deployment
-
-The application is deployed using Netlify with continuous deployment from the GitHub repository.
-
-| Deployment Setting | Value |
-| --- | --- |
-| Hosting Platform | Netlify |
-| Production Branch | `main` |
-| Build Command | `npm run build` |
-| Publish Directory | `dist` |
-| Environment Variable | `VITE_MBTA_API_KEY` |
-
-Netlify automatically builds and deploys the application when changes are pushed to the connected production branch.
-
-Client-side routing is supported so users can navigate directly to individual application pages.
-
-**Live Application:** [https://mbta-chaos-meter.netlify.app/](https://mbta-chaos-meter.netlify.app/)
-
 ## Technical Assessment Requirements
 
 ### Core Requirements
@@ -505,14 +474,6 @@ Potential improvements to the application include:
 - Supporting user accounts and cross-device synchronization of saved commutes.
 - Introducing a backend API proxy for improved API key management and centralized caching.
 - Expanding automated testing for API integration, analytics calculations, and user interactions.
-
-## Acknowledgments
-
-- [MBTA](https://www.mbta.com/) for providing publicly accessible transit data through the MBTA V3 API.
-- [OpenStreetMap](https://www.openstreetmap.org/) contributors for geographic map data.
-- [React Leaflet](https://react-leaflet.js.org/) for interactive mapping tools.
-- [Recharts](https://recharts.org/) for data visualization tools.
-- Hack4Impact at Boston University for providing the technical assessment and an opportunity to explore new web development technologies.
 
 ## Disclaimer
 
