@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import {
-  fetchMbtaCollection,
+  fetchAllMbtaCollection,
   type MbtaCollection,
 } from '../services/mbta'
 
@@ -78,7 +78,7 @@ export function useStopPredictions(
           filters['filter[route]'] = routeFilter
         }
 
-        const collection = await fetchMbtaCollection<PredictionAttributes>(
+        const collection = await fetchAllMbtaCollection<PredictionAttributes>(
           'predictions',
           filters,
           controller.signal,
@@ -194,8 +194,7 @@ function groupPredictions(
     .map((group) => ({
       ...group,
       arrivals: group.arrivals
-        .sort((left, right) => left.timestamp - right.timestamp)
-        .slice(0, 3),
+        .sort((left, right) => left.timestamp - right.timestamp),
     }))
     .sort(
       (left, right) =>

@@ -38,6 +38,7 @@ function App() {
             onLineChange={handleLineChange}
             onStopSelect={handleStopSelect}
             selectedLine={selectedLine}
+            selectedStops={selectedStops}
           />
           <StopArrivalsPanel
             onStopRemove={handleStopRemove}

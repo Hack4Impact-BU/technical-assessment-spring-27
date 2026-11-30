@@ -8,6 +8,7 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "test:api": "node --test tests/mbta-proxy.test.ts",
+    "test:timeline": "node --test tests/arrival-timeline.test.ts",
     "preview": "vite preview"
   },
   "dependencies": {

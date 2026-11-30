@@ -11,7 +11,7 @@
   --color-line-silver: #7c878e;
   --color-line-purple: #80276c;
   --font-sans: "Avenir Next", Avenir, "Segoe UI", sans-serif;
-  --font-display: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  --font-display: "Avenir Next", Avenir, "Segoe UI", sans-serif;
 }
 
 @layer base {
@@ -49,43 +49,57 @@
 
 @layer components {
   .surface-card {
-    @apply rounded-3xl border border-ink/10 bg-paper;
-    box-shadow: 0 12px 40px rgb(57 42 30 / 7%);
+    @apply rounded-3xl border border-white/60;
+    background: rgb(255 250 245 / 56%);
+    box-shadow:
+      0 16px 48px rgb(57 42 30 / 12%),
+      inset 0 1px 0 rgb(255 255 255 / 78%),
+      inset 0 -1px 0 rgb(255 255 255 / 22%);
+    -webkit-backdrop-filter: blur(22px) saturate(145%);
+    backdrop-filter: blur(22px) saturate(145%);
   }
 
   .line-tinted-card {
-    background-color: color-mix(
-      in srgb,
-      var(--line-card-color) 24%,
-      var(--color-paper)
+    background:
+      linear-gradient(
+        145deg,
+        rgb(255 255 255 / 32%),
+        rgb(255 250 245 / 12%)
+      ),
+      color-mix(
+        in srgb,
+        var(--line-card-color) 36%,
+        rgb(255 250 245 / 50%)
     );
     border-color: color-mix(
       in srgb,
-      var(--line-card-color) 32%,
-      rgb(41 35 31 / 10%)
+      var(--line-card-color) 38%,
+      rgb(255 255 255 / 62%)
     );
+    -webkit-backdrop-filter: blur(22px) saturate(145%);
+    backdrop-filter: blur(22px) saturate(145%);
     transition:
       background-color 220ms ease,
       border-color 220ms ease;
   }
 
   .line-tinted-inner-card {
-    background-color: color-mix(
-      in srgb,
-      var(--line-card-color) 12%,
-      rgb(255 255 255 / 82%)
+    background:
+      linear-gradient(145deg, rgb(255 255 255 / 58%), rgb(255 255 255 / 26%)),
+      color-mix(
+        in srgb,
+        var(--line-card-color) 20%,
+        rgb(255 255 255 / 58%)
     );
-    border-color: color-mix(
-      in srgb,
-      var(--line-card-color) 24%,
-      rgb(41 35 31 / 10%)
-    );
+    border-color: rgb(255 255 255 / 68%);
+    -webkit-backdrop-filter: blur(14px) saturate(135%);
+    backdrop-filter: blur(14px) saturate(135%);
   }
 
   .line-tinted-detail {
     background-color: color-mix(
       in srgb,
-      var(--line-card-color) 10%,
+      var(--line-card-color) 16%,
       rgb(233 215 200 / 30%)
     );
   }
@@ -116,6 +130,18 @@
     filter: grayscale(65%) saturate(65%) brightness(1.05);
   }
 
+  .route-line-draw {
+    animation: route-line-reveal 1.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+    stroke-dasharray: 100000;
+    stroke-dashoffset: 100000;
+  }
+
+  @keyframes route-line-reveal {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
   .vehicle-map-pin-container {
     border: 0;
     background: transparent;
@@ -124,5 +150,22 @@
   .vehicle-map-pin-svg {
     display: block;
     filter: drop-shadow(0 1px 2px rgb(41 35 31 / 35%));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+
+  .route-line-draw {
+    animation: none;
+    stroke-dasharray: none;
+    stroke-dashoffset: 0;
   }
 }

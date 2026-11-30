@@ -76,7 +76,7 @@ export function StopPredictionCard({
                   </p>
                 ) : (
                   <ul className="mt-2 divide-y divide-ink/10">
-                    {group.arrivals.map((arrival) => (
+                    {group.arrivals.slice(0, 3).map((arrival) => (
                       <li
                         className="flex items-center justify-between gap-3 py-2 text-sm first:pt-0 last:pb-0"
                         key={arrival.id}

@@ -19,15 +19,9 @@ export function RouteMapLayers({
     <>
       <FitMapToRoute shapes={shapes} stops={stops} />
       {shapes.map((shape) => (
-        <Polyline
+        <AnimatedRoute
+          color={color}
           key={shape.id}
-          pathOptions={{
-            color,
-            lineCap: 'round',
-            lineJoin: 'round',
-            opacity: 0.9,
-            weight: 5,
-          }}
           positions={shape.positions}
         />
       ))}
@@ -60,6 +54,27 @@ export function RouteMapLayers({
         </CircleMarker>
       ))}
     </>
+  )
+}
+
+type AnimatedRouteProps = {
+  color: string
+  positions: [number, number][]
+}
+
+function AnimatedRoute({ color, positions }: AnimatedRouteProps) {
+  return (
+    <Polyline
+      pathOptions={{
+        color,
+        className: 'route-line-draw',
+        lineCap: 'round',
+        lineJoin: 'round',
+        opacity: 0.9,
+        weight: 5,
+      }}
+      positions={positions}
+    />
   )
 }
 

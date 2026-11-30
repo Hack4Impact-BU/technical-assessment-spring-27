@@ -29,7 +29,7 @@ export function StopArrivalsPanel({
     >
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="section-eyebrow">Stop cards</p>
+          <p className="section-eyebrow">Saved Stops</p>
           <h2 className="mt-1 font-display text-2xl font-medium tracking-tight">
             Stops & arrivals
           </h2>
