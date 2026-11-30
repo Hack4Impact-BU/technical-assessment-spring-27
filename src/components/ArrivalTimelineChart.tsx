@@ -231,9 +231,6 @@ function SelectedStopTimeline({
           Arrival refresh failed: {predictions.refreshError}
         </p>
       )}
-      <p className="mt-3 text-right text-[11px] text-ink/45">
-        Updates every 30 seconds · terminal stops excluded
-      </p>
     </div>
   )
 }

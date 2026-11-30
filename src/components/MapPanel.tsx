@@ -258,11 +258,6 @@ export function MapPanel({
           Vehicle refresh failed: {vehicles.refreshError}
         </p>
       )}
-
-      <p className="mt-3 px-1 text-xs text-ink/55">
-        MBTA route geometry, stations & live vehicles · Map tiles by OpenStreetMap
-        contributors.
-      </p>
     </section>
   )
 }
