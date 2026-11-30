@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { NavLink, Route, Routes } from 'react-router'
+import { Route, Routes } from 'react-router'
 import { useVehicles } from './hooks/useVehicles'
 import { useAlerts } from './hooks/useAlerts'
 import { useRouteShapes } from './hooks/useRouteShapes'
@@ -7,6 +7,7 @@ import MapView from './views/MapView'
 import AlertsView from './views/AlertsView'
 import AnalyticsView from './views/AnalyticsView'
 import CommuteView from './views/CommuteView'
+import TrainNav from './components/TrainNav'
 
 function getInitialTheme() {
   const saved = localStorage.getItem('theme')
@@ -53,12 +54,7 @@ function App() {
           <p className="tagline">Live MBTA trains, alerts, and just how messy the T is right now.</p>
         </div>
 
-        <nav className="nav">
-          <NavLink to="/" end>Live Map</NavLink>
-          <NavLink to="/alerts">Alerts</NavLink>
-          <NavLink to="/analytics">Analytics</NavLink>
-          <NavLink to="/commute">My Commute</NavLink>
-        </nav>
+        <TrainNav />
 
         <div className="controls">
           <button onClick={refresh}>Refresh now</button>

@@ -42,6 +42,7 @@ h3 {
 
 /* ---------- Header ---------- */
 .app-header {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -63,28 +64,9 @@ h3 {
   color: var(--text-muted);
 }
 
-.nav {
-  display: flex;
-  gap: 0.25rem;
-}
 
-.nav a {
-  padding: 0.4rem 0.8rem;
-  border-radius: 6px;
-  color: var(--text);
-  text-decoration: none;
-  font-weight: 600;
-  transition: background 0.15s, color 0.15s;
-}
 
-.nav a:hover {
-  background: var(--hover);
-}
 
-.nav a.active {
-  background: var(--text);
-  color: var(--bg);
-}
 
 .controls {
   display: flex;
@@ -156,20 +138,12 @@ h3 {
 }
 
 /* ---------- Map ---------- */
-.vehicle-map {
-  height: calc(100vh - 200px);
-  min-height: 420px;
-  width: 100%;
-}
 
 .leaflet-container {
   background: var(--bg);
   font-family: inherit;
 }
 
-[data-theme='dark'] .leaflet-tile-pane {
-  filter: invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.9);
-}
 
 .leaflet-popup-content-wrapper,
 .leaflet-popup-tip {
@@ -177,11 +151,6 @@ h3 {
   color: var(--text);
 }
 
-[data-theme='dark'] .leaflet-bar a {
-  background: var(--surface);
-  color: var(--text);
-  border-color: var(--border);
-}
 
 [data-theme='dark'] .leaflet-control-attribution {
   background: rgba(26, 29, 36, 0.8);
@@ -357,27 +326,7 @@ details summary {
   color: var(--text);
 }
 
-/* ---------- Phones ---------- */
-@media (max-width: 640px) {
-  .brand h1 {
-    font-size: 1.3rem;
-  }
 
-  .app-header .controls {
-    margin-left: 0;
-    width: 100%;
-  }
-
-  .search {
-    flex: 1;
-    min-width: 0;
-  }
-
-  .vehicle-map {
-    height: 65vh;
-    min-height: 0;
-  }
-}
 /* ---------- My Commute ---------- */
 .commute-muted {
   color: var(--text-muted);
@@ -492,4 +441,207 @@ details summary {
   font-family: 'Space Grotesk', 'Inter', sans-serif;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+}
+
+/* ---------- MBTA stripe along the top of the header ---------- */
+.app-header::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 4px;
+  background: linear-gradient(
+    90deg,
+    #DA291C 0 25%,
+    #ED8B00 25% 50%,
+    #003DA5 50% 75%,
+    #00843D 75% 100%
+  );
+}
+
+/* ---------- Train tab bar ---------- */
+.train-nav {
+  position: relative;
+  display: flex;
+  gap: 0.25rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.train-nav a {
+  position: relative;
+  padding: 0.35rem 0.85rem 1.7rem;
+  color: var(--text-muted);
+  text-decoration: none;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: color 0.2s;
+}
+
+.train-nav a:hover,
+.train-nav a.active {
+  color: var(--text);
+}
+
+/* A station dot on the rail under every tab */
+.train-nav a::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 2px solid var(--station-color);
+  transform: translateX(-50%);
+  z-index: 1;
+}
+
+/* The rail: a line with little sleepers */
+.train-track {
+  position: absolute;
+  left: 0.5rem;
+  right: 0.5rem;
+  bottom: 7px;
+  height: 3px;
+  border-radius: 2px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--text-muted) 0 6px,
+    transparent 6px 10px
+  );
+  opacity: 0.45;
+}
+
+/* The train slides to the active station and takes on its line color */
+.train {
+  position: absolute;
+  left: 0;
+  bottom: 1px;
+  width: 40px;
+  height: 18px;
+  z-index: 2;
+  transform: translateX(calc(var(--train-x, 0px) - 50%));
+  transition: transform 0.55s cubic-bezier(0.65, 0, 0.35, 1);
+  pointer-events: none;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.25));
+}
+
+.train-nav[data-has-active='false'] .train {
+  opacity: 0;
+}
+
+.train-body {
+  fill: var(--train-color);
+  transition: fill 0.45s;
+}
+
+.train-window {
+  fill: rgba(255, 255, 255, 0.9);
+}
+
+.train-wheel {
+  fill: var(--text);
+}
+
+/* ---------- Map that sits inside the page ---------- */
+.map-view {
+  padding: 1rem;
+}
+
+.map-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.map-toolbar .line-filter {
+  padding: 0;
+}
+
+.map-search-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.map-shell {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--surface);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
+}
+
+.vehicle-map {
+  height: calc(100vh - 250px);
+  min-height: 420px;
+  width: 100%;
+}
+
+/* Mute the base map to soft grays so the MBTA line colors stand out */
+.leaflet-tile-pane {
+  filter: grayscale(0.9) brightness(1.04) contrast(0.92);
+}
+
+[data-theme='dark'] .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) grayscale(0.7) brightness(0.85) contrast(0.9);
+}
+
+.leaflet-bar {
+  border: 1px solid var(--border) !important;
+  border-radius: 10px !important;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12) !important;
+}
+
+.leaflet-bar a {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+.leaflet-bar a:hover {
+  background: var(--hover);
+}
+
+/* ---------- Phones ---------- */
+@media (max-width: 640px) {
+  .brand h1 {
+    font-size: 1.3rem;
+  }
+
+  .app-header .controls {
+    margin-left: 0;
+    width: 100%;
+  }
+
+  .search {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .vehicle-map {
+    height: 60vh;
+    min-height: 0;
+  }
+
+  .map-view {
+    padding: 0.75rem;
+  }
+
+  .train-nav {
+    gap: 0;
+  }
+
+  .train-nav a {
+    padding: 0.35rem 0.6rem 1.6rem;
+    font-size: 0.9rem;
+  }
 }

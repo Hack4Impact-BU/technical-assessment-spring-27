@@ -29,26 +29,31 @@ function MapView({ vehicles, stopsById, routesById, shapes }) {
   const visibleShapes = shapes.filter((shape) => selectedLines.includes(getLineId(shape.routeId)))
 
   return (
-    <section>
-      <LineFilter selectedLines={selectedLines} onToggle={toggleLine} />
-
-      <div className="controls">
-        <input
-          type="search"
-          className="search"
-          placeholder="Search stops (e.g. Kenmore)"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
-        <span>Showing {filteredVehicles.length} of {vehicles.length} trains</span>
+    <section className="map-view">
+      <div className="map-toolbar">
+        <LineFilter selectedLines={selectedLines} onToggle={toggleLine} />
+        <div className="map-search-row">
+          <input
+            type="search"
+            className="search"
+            placeholder="Search stops (e.g. Kenmore)"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+          <span className="map-count">
+            Showing {filteredVehicles.length} of {vehicles.length} trains
+          </span>
+        </div>
       </div>
 
-      <VehicleMap
-        vehicles={filteredVehicles}
-        stopsById={stopsById}
-        routesById={routesById}
-        shapes={visibleShapes}
-      />
+      <div className="map-shell">
+        <VehicleMap
+          vehicles={filteredVehicles}
+          stopsById={stopsById}
+          routesById={routesById}
+          shapes={visibleShapes}
+        />
+      </div>
     </section>
   )
 }
