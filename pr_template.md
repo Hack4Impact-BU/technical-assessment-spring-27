@@ -14,11 +14,11 @@ Please check off which features you have implemented:
 - [-] Successfully fetches and renders data from an external MBTA API.
 - [-] Uses React Leaflet to render an interactive map.
 - [-] Includes at least one chart or graph.
-- [ ] Deployed the frontend.
+- [-] Deployed the frontend.
 
 ## Extra Features (Optional)
 - [ ] Routes on the map.
-- [ ] Real time streaming.
+- [-] Real time streaming.
 - [ ] Saved commutes.
 
 ## Screen Recording 
