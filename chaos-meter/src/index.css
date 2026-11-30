@@ -1,0 +1,647 @@
+/* ---------- Theme colors ---------- */
+:root {
+  --bg: #f7f7f8;
+  --surface: #ffffff;
+  --text: #1a1a1a;
+  --text-muted: #666a73;
+  --border: #e3e4e8;
+  --hover: #eff0f3;
+  --track: #e9eaee;
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  --bg: #0f1115;
+  --surface: #1a1d24;
+  --text: #f1f2f4;
+  --text-muted: #9aa0ab;
+  --border: #2d313b;
+  --hover: #252a33;
+  --track: #2d313b;
+  color-scheme: dark;
+}
+
+/* ---------- Base ---------- */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  transition: background 0.25s, color 0.25s;
+}
+
+h1,
+h2,
+h3 {
+  font-family: 'Space Grotesk', 'Inter', sans-serif;
+}
+
+/* ---------- Header ---------- */
+.app-header {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  padding: 0.75rem 1rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.brand h1 {
+  margin: 0;
+  font-size: 1.6rem;
+  letter-spacing: -0.02em;
+}
+
+.tagline {
+  margin: 0.1rem 0 0;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+
+
+
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 1rem;
+  font-size: 0.9rem;
+}
+
+.app-header .controls {
+  padding: 0;
+  margin-left: auto;
+}
+
+.controls button {
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.4rem 0.8rem;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.controls button:hover {
+  background: var(--hover);
+}
+
+.error {
+  color: #DA291C;
+  padding: 0 1rem;
+}
+
+/* ---------- Filters & search ---------- */
+.line-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem 0;
+}
+
+.line-chip {
+  font: inherit;
+  font-weight: 600;
+  border: 2px solid var(--line-color);
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 0.35rem 0.9rem;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.line-chip.active {
+  background: var(--line-color);
+  color: white;
+}
+
+.search {
+  font: inherit;
+  padding: 0.4rem 0.75rem;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  min-width: 220px;
+}
+
+/* ---------- Map ---------- */
+
+.leaflet-container {
+  background: var(--bg);
+  font-family: inherit;
+}
+
+
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background: var(--surface);
+  color: var(--text);
+}
+
+
+[data-theme='dark'] .leaflet-control-attribution {
+  background: rgba(26, 29, 36, 0.8);
+  color: var(--text-muted);
+}
+
+[data-theme='dark'] .leaflet-control-attribution a {
+  color: #7fb2ff;
+}
+
+/* ---------- Views ---------- */
+.view {
+  padding: 1rem;
+}
+
+.view h2 {
+  margin: 0 0 0.5rem;
+}
+
+.view h3 {
+  margin: 1.5rem 0 0.75rem;
+}
+
+.view .line-filter {
+  padding: 0.5rem 0;
+}
+
+/* ---------- Alerts ---------- */
+.facility-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.75rem 0;
+  font-size: 0.9rem;
+}
+
+.alert-list {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 800px;
+}
+
+.alert-card {
+  border: 1px solid var(--border);
+  border-left: 6px solid var(--line-color);
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  background: var(--surface);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+.alert-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+}
+
+.line-tag {
+  color: white;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+.alert-effect {
+  font-weight: 600;
+}
+
+.alert-severity {
+  margin-left: auto;
+  color: var(--text-muted);
+}
+
+.alert-header {
+  margin: 0.5rem 0;
+  line-height: 1.4;
+}
+
+.alert-description {
+  white-space: pre-line;
+  color: var(--text-muted);
+}
+
+.alert-card small,
+details summary {
+  color: var(--text-muted);
+}
+
+details summary {
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+.empty-state {
+  font-size: 1.1rem;
+  color: var(--text-muted);
+  padding: 2rem 0;
+}
+
+/* ---------- Analytics ---------- */
+.chaos-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 0.75rem;
+}
+
+.chaos-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--border);
+  border-top: 5px solid var(--line-color);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.chaos-line {
+  font-weight: 600;
+}
+
+.chaos-score {
+  font-size: 2.25rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.chaos-bar {
+  height: 8px;
+  background: var(--track);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.chaos-fill {
+  height: 100%;
+  background: var(--line-color);
+  transition: width 0.6s ease;
+}
+
+.chaos-label {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.chart-box {
+  max-width: 800px;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.recharts-cartesian-axis-tick-value {
+  fill: var(--text-muted);
+}
+
+.recharts-cartesian-grid line,
+.recharts-cartesian-axis-line,
+.recharts-cartesian-axis-tick-line {
+  stroke: var(--border);
+}
+
+.recharts-tooltip-cursor {
+  fill: var(--hover);
+}
+
+.recharts-default-tooltip {
+  background: var(--surface) !important;
+  border-color: var(--border) !important;
+  color: var(--text);
+}
+
+
+/* ---------- My Commute ---------- */
+.commute-muted {
+  color: var(--text-muted);
+  margin: 0.25rem 0 0.75rem;
+}
+
+.station-picker {
+  max-width: 800px;
+  margin-bottom: 1rem;
+}
+
+.station-picker .search {
+  width: 100%;
+}
+
+.station-matches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.station-matches button {
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.35rem 0.9rem;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.station-matches button:hover {
+  background: var(--hover);
+}
+
+.commute-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.75rem;
+  max-width: 1000px;
+}
+
+.commute-card {
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.commute-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.commute-card-header h3 {
+  margin: 0;
+}
+
+.remove-button {
+  font: inherit;
+  color: var(--text-muted);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0.25rem 0.5rem;
+  border-radius: 6px;
+}
+
+.remove-button:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.departure-list {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+}
+
+.departure {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.45rem 0 0.45rem 0.6rem;
+  border-left: 4px solid var(--line-color);
+  border-bottom: 1px solid var(--border);
+}
+
+.departure:last-child {
+  border-bottom: none;
+}
+
+.departure-line {
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+.departure-headsign {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.departure-time {
+  font-family: 'Space Grotesk', 'Inter', sans-serif;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- MBTA stripe along the top of the header ---------- */
+.app-header::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 4px;
+  background: linear-gradient(
+    90deg,
+    #DA291C 0 25%,
+    #ED8B00 25% 50%,
+    #003DA5 50% 75%,
+    #00843D 75% 100%
+  );
+}
+
+/* ---------- Train tab bar ---------- */
+.train-nav {
+  position: relative;
+  display: flex;
+  gap: 0.25rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.train-nav a {
+  position: relative;
+  padding: 0.35rem 0.85rem 1.7rem;
+  color: var(--text-muted);
+  text-decoration: none;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: color 0.2s;
+}
+
+.train-nav a:hover,
+.train-nav a.active {
+  color: var(--text);
+}
+
+/* A station dot on the rail under every tab */
+.train-nav a::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 2px solid var(--station-color);
+  transform: translateX(-50%);
+  z-index: 1;
+}
+
+/* The rail: a line with little sleepers */
+.train-track {
+  position: absolute;
+  left: 0.5rem;
+  right: 0.5rem;
+  bottom: 7px;
+  height: 3px;
+  border-radius: 2px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--text-muted) 0 6px,
+    transparent 6px 10px
+  );
+  opacity: 0.45;
+}
+
+/* The train slides to the active station and takes on its line color */
+.train {
+  position: absolute;
+  left: 0;
+  bottom: 1px;
+  width: 40px;
+  height: 18px;
+  z-index: 2;
+  transform: translateX(calc(var(--train-x, 0px) - 50%));
+  transition: transform 0.55s cubic-bezier(0.65, 0, 0.35, 1);
+  pointer-events: none;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.25));
+}
+
+.train-nav[data-has-active='false'] .train {
+  opacity: 0;
+}
+
+.train-body {
+  fill: var(--train-color);
+  transition: fill 0.45s;
+}
+
+.train-window {
+  fill: rgba(255, 255, 255, 0.9);
+}
+
+.train-wheel {
+  fill: var(--text);
+}
+
+/* ---------- Map that sits inside the page ---------- */
+.map-view {
+  padding: 1rem;
+}
+
+.map-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.map-toolbar .line-filter {
+  padding: 0;
+}
+
+.map-search-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.map-shell {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--surface);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
+}
+
+.vehicle-map {
+  height: calc(100vh - 250px);
+  min-height: 420px;
+  width: 100%;
+}
+
+/* Mute the base map to soft grays so the MBTA line colors stand out */
+.leaflet-tile-pane {
+  filter: grayscale(0.9) brightness(1.04) contrast(0.92);
+}
+
+[data-theme='dark'] .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) grayscale(0.7) brightness(0.85) contrast(0.9);
+}
+
+.leaflet-bar {
+  border: 1px solid var(--border) !important;
+  border-radius: 10px !important;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12) !important;
+}
+
+.leaflet-bar a {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+.leaflet-bar a:hover {
+  background: var(--hover);
+}
+
+/* ---------- Phones ---------- */
+@media (max-width: 640px) {
+  .brand h1 {
+    font-size: 1.3rem;
+  }
+
+  .app-header .controls {
+    margin-left: 0;
+    width: 100%;
+  }
+
+  .search {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .vehicle-map {
+    height: 60vh;
+    min-height: 0;
+  }
+
+  .map-view {
+    padding: 0.75rem;
+  }
+
+  .train-nav {
+    gap: 0;
+  }
+
+  .train-nav a {
+    padding: 0.35rem 0.6rem 1.6rem;
+    font-size: 0.9rem;
+  }
+}
