@@ -333,7 +333,7 @@ export default function Analytics() {
                         <ChaosMeter
                             name="System Chaos Score"
                             score={overallChaosScore}
-                            chaosLevel={overallChaosLevel.level}
+                            chaosLevel={overallChaosLevel.label}
                             chaosColor={overallChaosLevel.color}
                             vehicles={vehicles.length}
                             alerts={alerts.length}
