@@ -1,0 +1,69 @@
+:root {
+    /* MBTA transit colors */
+    --red-line: #DA291C;
+    --orange-line: #ED8B00;
+    --blue-line: #003DA5;
+    --green-line: #00843D;
+    --purple-line: #80276C;
+    --silver-line: #7C878E;
+
+    /* Application colors */
+    --background: #10151E;
+    --surface: #1B2330;
+    --card-background: #202937;
+    --border: #303B4D;
+    --text-primary: #F1F5F9;
+    --text-secondary: #94A3B8;
+    --accent: #36B778;
+
+    font-family: "Inter", sans-serif;
+    color: var(--text-primary);
+    background-color: var(--background);
+
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+/* Apply consistent sizing to all elements */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-width: 320px;
+    min-height: 100vh;
+}
+
+h1,
+h2,
+h3 {
+    font-family: "Space Grotesk", sans-serif;
+    margin: 0;
+}
+
+p {
+    margin: 0;
+    line-height: 1.6;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+button,
+input,
+select {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+#root {
+    min-height: 100vh;
+}
