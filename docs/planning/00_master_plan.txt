@@ -1,0 +1,258 @@
+ENROUTE - MASTER PLAN
+Planning baseline 0.1 - November 24, 2026
+Status labels: see readme.md. Implementation status: section 6 below.
+
+======================================================================
+1. WHAT ENROUTE IS
+======================================================================
+
+Working tagline [PROPOSED]: "Know the T before you go."
+
+EnRoute is a real-time Boston transit product built on the official
+MBTA V3 API. It is meant to answer four questions [ACCEPTED as product
+direction]:
+
+  1. How is the MBTA performing right now?
+  2. Where are the trains and buses?
+  3. What disruptions should I know about?
+  4. How will this affect my commute?
+
+The difference from an ordinary MBTA dashboard is interpretation. An
+ordinary tracker answers "where is my train and when will it arrive?"
+EnRoute also tries to answer "how reliable is my journey, what is
+going wrong, how does it affect me, and what should I do?" [ACCEPTED as
+the guiding distinction]
+
+It serves two audiences through one shared set of facts [ACCEPTED]:
+  - everyday commuters deciding whether and when to travel
+  - transit enthusiasts exploring how the network is behaving
+
+  Detail: 01_product_vision.txt
+
+======================================================================
+2. THE PRODUCT END TO END
+======================================================================
+
+    MBTA V3 API (vehicles, routes, stops, trips, predictions,
+                 schedules, alerts, shapes, facilities)
+          |
+          v
+    Retrieval -> validation -> normalization          (02, 08)
+          |
+          +--> CURRENT STATE ------------------------------+
+          |      vehicles, predictions, alerts            |
+          |                                               |
+          +--> HISTORY (continuous collection) ------+    |
+                 observations, events, aggregates    |    |
+                                                     v    v
+                              INTELLIGENCE
+                   Chaos scoring (03) | prediction handling (04)
+                   alerts + detected irregularities (05)
+                   analytics (07)
+                                     |
+                                     v
+                          SHARED VIEW STATE
+                 filters, selection, freshness, mode
+                                     |
+               +---------------------+---------------------+
+               v                                           v
+        COMMAND CENTER                            COMMUTER COMPANION
+        (desktop emphasis)                        (mobile emphasis)
+        Overview, Live Map, Alerts,               Home, Map, Alerts,
+        Analytics, My Commute                     Saved, tracking mode
+               ^                                           ^
+               +------------ PRIVATE PREFERENCES ----------+
+                      saved stops/journeys, settings (06, 09)
+
+Both experiences read the same facts. They differ in what they put
+first, not in what is true. [ACCEPTED]
+
+======================================================================
+3. DELIVERY ORDER
+======================================================================
+
+The deadline is Sunday, November 29, 2026, 11:59 p.m. Boston time. The
+assessment is the first gate. "Core to the product" and "mandatory for
+the assessment" are different lists, and the second one comes first.
+
+SPRINT ROADMAP [PROPOSED] | Baseline 0.1
+Assessment IDs refer to the release criteria in file 10.
+
+1. App shell and live map | R2, R3, R4
+   The responsive landing view shows the title, description and an interactive
+   Greater Boston map. Each in-scope vehicle with usable coordinates
+   appears at the position associated with its source ID.
+
+2. Vehicle details and controls | R5, R6, R7
+   Add marker popups with route, direction, status and next stop when
+   available. Add a line filter, manual refresh and last-updated time.
+   Refresh preserves the selected line. Missing next-stop data has an explicit unavailable state.
+
+3. Analytics, polish and submission | R1, R8, R9, R10; recheck R2
+   Add an Analytics view with vehicle counts grouped by subway line.
+   Use one page with shared selection across views. Finish responsive
+   styling and keyboard access. Deploy the frontend and any backend.
+   Map and chart use consistent route identities. Switching views preserves the line selection without reloading the document. Release requires R1-R10 in file 10.
+
+4. Basic My Commute | optional assessment stretch
+   Save one stop and direction on the device and show official upcoming
+   departures. Label any timetable fallback. Offer the saved commute
+   on either device, with a commute-first phone view for return visits.
+   Saved preferences survive a reload. Departures carry their source and update time.
+
+5. Service alerts and overview | personal app
+   Add the network overview, official alerts and journey relevance.
+   Alert relevance follows the affected journey segment. Detected irregularities follow in Sprint 7.
+
+6. Continuous collection and public trends | personal app
+   Collect service observations independently of visits; record gaps.
+   Recorded gaps remain distinct from observed periods with no service.
+
+7. Transit Intelligence and experimental scoring | personal app
+   Compare expected and observed service; evaluate prediction accuracy.
+   Keep validation separate from public analytics. Introduce network,
+   route and commute scores only where the evidence supports them.
+   Each score includes contributing evidence; insufficient observations yield an unknown state.
+   Historical head start [ACCEPTED Nov 28, DEC-059], in this order:
+     a. Check public MBTA history (Open Data Portal headways, travel
+        times and reliability; MBTA performance data and LAMP files; the
+        GTFS schedule archive) for availability, format, span and
+        definitions.
+     b. Import one dataset first (headways) into the collector's database,
+        in separate tables marked with their source.
+     c. Baselines: what is normal per line, direction and hour.
+     d. Analytics: "is now worse than usual?" (live counts against the
+        usual count for the hour), reliability by time of day, travel-time
+        trends, each labelled with its source.
+     e. Scores built on those baselines. [DONE Nov 28: model C-0.1,
+        experimental, DEC-062]
+   The collector's own minute-by-minute record replaces imported
+   summaries as it grows. "Collecting since" stays the collector's date.
+   Closed November 28. Considered for future expansion (DEC-067), in
+   this order: an hourly history of scores and inputs, then score
+   calibration, prediction-accuracy evaluation and detected
+   irregularities as their own feature.
+
+8. Active journey monitoring | future expansion (DEC-063)
+   Confirm boarding, follow onboard progress and offer destination alerts
+   when trip identity, data freshness and rider settings support them.
+   Loss of reliable stop progress suppresses the approaching-destination alert.
+   Prerequisite: prediction-accuracy evaluation (DEC-067). Tracking shares
+   the site's 20 MBTA requests a minute.
+
+9. Expansion beyond subway | future expansion (DEC-063)
+   Extend validated features mode by mode. Check service patterns and
+   coverage before reusing any reliability measure.
+   Existing subway behavior remains a release criterion for each additional mode.
+   Check the collector's D1 storage, not only rows written: buses would
+   make each position batch about ten times larger (DEC-064, DEC-067).
+
+======================================================================
+4. DEPENDENCIES
+======================================================================
+
+  Feature                     Depends on
+  -------------------------   -----------------------------------------
+  Live map markers            /vehicles retrieval, route reference data
+  Marker popup next stop      vehicle -> trip -> stop sequence -> stop
+  Filters / search            route + stop reference data
+  Assessment chart            current vehicles grouped by route
+  Departures (My Commute)     /predictions + /schedules, stop/platform
+                              and direction resolution
+  Relevant alerts             /alerts informed entities matched to
+                              route, stop, direction
+  Chaos Score (any scope)     alerts + some measure of service quality;
+                              confidence model; missing-input rules
+  Detected irregularities     expected service (schedules) + observed
+                              service (vehicles or stop events) + history
+  Prediction evaluation       continuous history of predictions and
+                              observed arrivals
+  Score calibration           representative history + passenger-relevant
+                              outcome measure
+  Approaching-stop alert      onboard vehicle identity + reliable stop
+                              progress; notification permission is
+                              optional, in-app alert is the baseline
+
+======================================================================
+5. WHAT GETS DEFERRED IF THE DEADLINE IS AT RISK
+======================================================================
+
+Sprint 3 covers the complete assessment. Sprint 4 is optional once the core
+meets its release criteria and the submission deadline is secure. Route
+overlays and streaming remain optional and unscheduled.
+
+ACCEPTED RELEASE BEHAVIOR
+- Sprint 1: Live Map opens on desktop and phone. Use a desktop toolbar
+  and a compact phone control row. Sprint 2 adds filter and refresh.
+- Sprint 2: use "At [stop]" or "Approaching [stop]" when supported.
+  Show "Next stop unavailable" if a reliable next stop cannot be identified.
+- Sprint 2: distinguish an empty successful filter result from a failed
+  refresh. Keep the last successful data and timestamp on refresh failure.
+- Sprint 3: the map remembers its line selection across view changes.
+  "Active vehicles by subway line" compares all in-scope subway lines
+  independently of the map filter. Combine Green branches into one bar.
+- Sprint 4 (optional): returning phone users with a saved commute may
+  start on departures. My Commute remains accessible on desktop.
+======================================================================
+6. PLANNING STATUS AT THIS BASELINE
+======================================================================
+
+  Decided at functional level: product vision, audiences, desktop and
+  mobile experiences, functional architecture, Chaos Engine direction,
+  transit and prediction approach, alerts and transit intelligence,
+  My Commute, analytics, data management, reliability.
+  Partly done: performance, accessibility, privacy, security (09).
+  Decided November 24-25: engineering stack and design (DEC-020 to
+  DEC-028, 13), visual identity and layout (DEC-029 to DEC-039, 11).
+  Implementation (November 25): Sprints 1-3 are built in web/ and live
+  at https://enrouteboston.vercel.app. Sprint 3 polish (the redesign) and
+  the audit fixes are merged. R1-R9 are verified (10, section 9); R10,
+  the submission PR with its screen recording, is in progress
+  (November 29).
+  Sprint 4 (November 27-28): My Commute is built on branch
+  sprint-4/my-commute with criteria C1-C10, all verified (10, section 10;
+  DEC-041 to DEC-048). It lives on the map
+  as a card, not as a separate tab (DEC-047).
+  Sprint 5 (November 28-29): MBTA alerts on the map, upcoming notices and
+  relevance to saved commutes, criteria A1-A9 (10, section 11; DEC-053 to
+  DEC-055). The overview score waits for Sprint 7.
+  Sprint 6 (November 28): the collector runs on Cloudflare every minute
+  since Nov 28, 1:58 a.m., with gaps recorded (10, section 12; DEC-057,
+  DEC-058). Sprint 7 starts from public MBTA history (DEC-059).
+  Sprint 7 (November 28): baselines from 8 weeks of MBTA LAMP history;
+  Analytics shows "usually" counts and reliability by hour, labelled with
+  their source (10, section 13; DEC-060, DEC-061).
+  Sprint 7 step e (November 28): the experimental Chaos Score, model
+  C-0.1, for each line, the whole subway and saved commutes, built on
+  the LAMP baselines and the collector's live gaps between trains
+  (10, section 14; DEC-062). Not built from the Sprint 7 description:
+  prediction-accuracy evaluation and detected irregularities as their
+  own feature; score calibration (03 section 8 steps 4-6). These are
+  considered for future expansion (DEC-067), as are Sprints 8-9
+  (DEC-063).
+  November 28: the collector hit the free D1 write limit (100,000 rows a
+  day) after about ten hours; it now writes about 7 rows a run instead of
+  one per train report, and live gaps no longer span collection gaps
+  (DEC-064; 10, section 15).
+  Also November 28: saved commutes can change trains (DEC-065), and the
+  sidebar shows the whole-subway Chaos Score under the line status
+  (DEC-066; 10, section 16).
+
+======================================================================
+7. WHAT IS STILL OPEN
+======================================================================
+
+  - Visual identity [DECIDED: DEC-030, DEC-031]
+  - Technology stack, hosting, polling [DECIDED: DEC-020 to DEC-023].
+    Streaming stays deferred: it needs an API key and a server relay.
+  - Mapping library [DECIDED: React Leaflet, DEC-020]
+  - Custom domain enroute.boston [OPEN: not bought yet]
+  - Final Chaos Score weights and thresholds [UNVALIDATED: model C-0.1
+    ships labelled experimental, DEC-062; calibration is future
+    expansion, DEC-067]
+  - Detailed acceptance criteria per subsystem beyond those recorded in
+    files 03-10 [OPEN]
+  - Engineering design: recorded in 13_engineering_handoff.txt and web/README.md.
+  - Crowdsourced rider reports [OPEN]
+
+  Decision register: 12_decision_log.txt

@@ -1,0 +1,809 @@
+ENROUTE - 10 ASSESSMENT AUDIT
+Planning baseline 0.1 - November 24, 2026
+Sources: README.md and pr_template.md at commit 8381263 (read directly;
+unchanged). Where this file and those files disagree, those files win.
+
+Verification status values: NOT STARTED | IN PROGRESS | VERIFIED.
+Updated November 25, 2026 after the audit recorded in section 9.
+
+======================================================================
+1. CORE REQUIREMENTS MATRIX
+======================================================================
+
+R1  Single-page app, no full reloads when switching views [Sprint 3]
+    Source: README core #1 (examples: Live Map, Service Alerts & Table,
+            Line Analytics); template "Built as a SPA".
+    Planned: client-side navigation between Live Map and Analytics.
+    Depends: none.
+    Check: switch every view; browser shows no document reload
+           (network panel: no new document request); state such as
+           filters survives the switch.
+    Evidence: recording segment clicking through all views.
+    Status: VERIFIED (Nov 25). One document request per session; filter and selection survive view switches and reloads.
+
+R2  Polished, responsive UI with catchy title and apt description [Sprint 1; recheck in Sprint 3]
+    Source: README core #2 (also "cool fonts"; MBTA palette and subtle
+            motion "strongly encouraged"); template "beautiful frontend
+            ... catchy title, apt description, cool fonts/colors ...
+            any screen size".
+    Planned: one responsive map and chart interface on desktop and phone.
+             Title "EnRoute"; description "Every MBTA subway train, live:
+             where it is, where it's headed and what's going wrong." Visual identity
+             Decided: see DEC-030 and section 8 of 11_visual_mapping.txt.
+    Depends: responsive app shell.
+    Check: usable at phone (~375 px), tablet, desktop widths; title and
+           one-line description visible on landing.
+    Evidence: recording at desktop and narrow width; screenshots.
+    Status: VERIFIED (Nov 25). Title and description visible on desktop and phone; usable at 375, 768, 1024 and 1440 px and at 200% text.
+
+R3  Real MBTA V3 data [Sprint 1]
+    Source: README core #4 ("Successfully fetch and render live data");
+            template "fetches and renders data from an external MBTA
+            API".
+    Planned: shared retrieval layer (02).
+    Check: values on screen match a direct API response at the same
+           time; no mock data in production.
+    Evidence: recording with the network panel or a timestamp.
+    Status: VERIFIED (Nov 25). Every on-screen count equals a direct count of the same /vehicles response.
+
+R4  Interactive map centred on Greater Boston with live /vehicles [Sprint 1]
+    markers
+    Source: README core #3; template "Uses React Leaflet to render an
+            interactive map".
+    Planned: Live Map (04, 11).
+    Depends: R3, route reference data.
+    Check: map opens centred on Greater Boston; pan/zoom work; marker
+           count equals vehicles with positions in the current response
+           (after filters).
+    Evidence: recording.
+    Status: VERIFIED (Nov 25). 23 markers for 23 in-scope trains with positions reported within 10 minutes.
+
+R5  Clicking a marker opens a popup: route, direction, current status, [Sprint 2]
+    next stop
+    Source: README core #3 ("such as its route, direction, current
+            status, and next stop"). Not in the template checklist.
+    Planned: vehicle details (04 section 1).
+    Depends: R4; vehicle -> trip -> stop sequence -> stop.
+    Check: popup shows all four; next stop says "unavailable" when the
+           data is missing; values match /vehicles for that id.
+    Evidence: recording of at least two vehicles on different lines.
+    Status: VERIFIED (Nov 25). Popup shows line, direction, status and next stop; opens by click or by Enter on a focused marker (fixed in the audit).
+
+R6  Search bar or filter controls [Sprint 2]
+    Source: README core #4 (by line, route, or stop name). Not in the
+            template checklist.
+    Planned: one line filter on the live map.
+    Check: choosing "Red" leaves only Red vehicles; clearing it restores all lines in scope.
+    Evidence: recording.
+    Status: VERIFIED (Nov 25). Line badges and the line list filter the map, by mouse and keyboard; clearing restores all lines.
+
+R7  Manual refresh button or auto-refresh toggle [Sprint 2]
+    Source: README core #4. Not in the template checklist.
+    Planned: a manual refresh button and last successful update time.
+    Note: background or continuous collection does not satisfy this
+          by itself. The rider needs a visible control.
+    Check: manual refresh requests current data and preserves the line filter.
+           A failed request leaves the previous success time visible.
+    Evidence: recording.
+    Status: VERIFIED (Nov 25). Manual refresh (once per 5 s) and pause; a failed refresh keeps the last data and time; stale after 45 s; HTTP 429 waits 60 s (local stand-in API and a real MBTA 429).
+
+R8  At least one chart from API data [Sprint 3]
+    Source: README core #5 (Chart.js, Recharts, D3 given as examples);
+            template "Includes at least one chart or graph".
+    Planned: active vehicles by line, live, with scope, unit, update
+             time (07 section 2). Vehicle counts are not a chaos score.
+    Check: chart values match a count of the current /vehicles response.
+    Evidence: recording.
+    Status: VERIFIED (Nov 25). Chart and table showed Red 1, Orange 3, Blue 0, Green 19, equal to the API count at the same moment.
+
+R9  Deploy frontend (and backend, if applicable) [Sprint 3]
+    Source: README core #6 ("free deployment tools we talked about in
+            the workshops" - which tools is not stated in the repo);
+            template "Deployed the frontend" (no backend checkbox).
+    Planned: Vercel with no backend (DEC-021, DEC-022). If a backend or collector
+             exists, it must be deployed too.
+    Check: public URL loads in a fresh browser with live data.
+    Evidence: link in PR "Live Deployment".
+    Status: VERIFIED (Nov 25). Live at https://enrouteboston.vercel.app (Vercel, no backend). The production deploy of main (67d8366, PR #5) succeeded; its bundle contains the station card, the station predictions request and the Mona Sans font.
+
+R10 Submission: fork, completed app, PR, screen recording, by deadline [Sprint 3]
+    Source: README intro and closing; template sections.
+    Deadline: Sunday, November 29, 2026, 11:59 p.m. Boston time.
+    Planned: 00 Sprint 3.
+    Check: PR open against the assessment repository from the applicant's fork,
+           template filled, recording link works without sign-in.
+    Evidence: PR URL.
+    Status: IN PROGRESS (Nov 29). Screen recording made and its link checked without sign-in;
+            the PR from the fork is being opened.
+
+======================================================================
+2. EXTRA FEATURES (optional)
+======================================================================
+
+  README extra                           Template box          Plan
+  -------------------------------------  --------------------  -------------
+  /shapes route lines under vehicles     Routes on the map     Unscheduled
+  SSE (text/event-stream) streaming      Real time streaming   [DEFERRED]
+  instead of polling                                           engineering
+  Backend or local-storage persistence;  Saved commutes        Sprint 4 (06)
+  bookmarked stops; "My Commute" with
+  live arrival countdowns
+
+======================================================================
+3. DISCREPANCIES BETWEEN README AND TEMPLATE
+======================================================================
+
+  D1  Mapping library: README says "React Leaflet (or a similar mapping
+      library)"; the template checkbox says "Uses React Leaflet". The
+      engineering choice stays open. If another library is used, the
+      PR should say so next to that checkbox.
+  D2  The template's short checklist omits details the README still
+      requires: search/filters (R6), refresh control (R7), live markers
+      from /vehicles (R4), and popup fields (R5). Build to the README.
+  D3  README asks for "cool fonts"; template asks for "cool
+      fonts/colors". Same intent; visual identity decided (DEC-030).
+  D4  Deployment: README "frontend (and backend, if applicable)";
+      template only "Deployed the frontend".
+
+======================================================================
+4. WHAT THE PR TEMPLATE ASKS FOR
+======================================================================
+
+  Full name; date; email; class year; favourite MBTA line; core and
+  extra checkboxes; screen-recording link; live deployment link;
+  written answers to:
+    1. How did the project go? What did you most enjoy / find yourself
+       good at?
+    2. Was this what you expected? With two more weeks, what would you
+       add or change?
+  These are intentionally left blank in planning.
+
+======================================================================
+5. OTHER RULES FROM THE README
+======================================================================
+
+  - Partial submissions are considered. Submit on time over submitting
+    complete.
+  - The applicant must understand the code and may
+    be asked about it in an interview.
+  - Going beyond the JDT workshops is valued.
+  - The deadline is strict.
+
+======================================================================
+6. FEATURE RATIONALE AND ASSESSMENT ROLE
+======================================================================
+
+  Feature              Why / value                         Assessment role
+  -------------------  ----------------------------------  ---------------
+  Network overview     conditions at a glance, with        future: Sprint 5
+                       context instead of raw counts
+  Live map             transit is geographic; links        core: R4, R5,
+                       vehicles, stops, alerts, journeys   R6
+  Chaos Engine         alerts and positions do not         beyond core;
+                       explain service quality             analytical depth
+  Predictions          riders need arrivals; we also       optional: Sprint 4
+                       measure how reliable they are       evaluation: Sprint 7
+  Alerts               disruptions drive decisions;        beyond core
+                       relevance to a specific trip
+  Transit intelligence expected vs observed can differ     beyond core
+  My Commute           people care about their own trip    extra: saved
+                                                           commutes
+  Journey monitoring   help continues after boarding       beyond core
+  Analytics            current vehicle counts by line      core: R8
+  Continuous collection history needs data when nobody is  beyond core
+                       looking
+  Desktop / mobile     exploring and commuting differ      core: R2
+  Accessibility        disruptions affect riders           part of R2
+                       differently
+  Reliability          external feeds are imperfect        demo quality
+
+  These are product positioning statements, not claims that no other
+  transit app does the same.
+
+======================================================================
+7. RISKS
+======================================================================
+
+  - Scope: the product plan is far larger than five days allows.
+    Mitigation: 00 delivery order and cut list.
+  - Deployment unknowns: hosting choice and any backend or collector
+    are not decided. Deploy something early.
+  - Map library vs template wording (D1).
+  - Data gaps: next stop or predictions missing for some vehicles.
+    Popups must show "unavailable" instead of failing.
+  - Rate limits without an API key.
+  - Recording and PR left too late: budget time before the deadline.
+
+======================================================================
+8. SUBMISSION EVIDENCE
+======================================================================
+
+  Submit the completed application through a pull request from the fork
+  to the assessment repository. Include the recording and deployment links.
+  Mark a requirement VERIFIED only after its acceptance check passes.
+
+======================================================================
+9. AUDIT OF NOVEMBER 25, 2026
+======================================================================
+
+  How it was checked
+  - Every check in section 1 was run against the real app and the live MBTA feed.
+  - Error states were triggered on purpose. A test build was pointed at a local
+    stand-in for the MBTA API that could fail (HTTP 500) or rate-limit
+    (HTTP 429) on a timed plan. A real MBTA 429 was also observed.
+  - On-screen counts were compared with the exact /vehicles response the
+    page received.
+  - Colour contrast was computed for every text and marker pair.
+  - An independent code review ran in parallel.
+
+  Passed without changes
+  - First-load failure shows an error panel with Retry, never a blank page.
+  - A failed refresh keeps the last trains and their time; stale after 45 s.
+  - A rate limit shows a countdown and sends no requests until it ends.
+  - Map, status bar, chart and table counts match the API exactly.
+  - Visible keyboard focus; state never shown by colour alone.
+  - Single page with one document load; title and description on all sizes.
+
+  Found and fixed (commit 6fff8bc)
+  - A long pause or outage aged every train out and emptied the map,
+    which looked like "no trains". Ages are now judged against the last
+    successful fetch (DEC-037).
+  - Enter on a focused marker opened its popup but did not select the
+    train. The card now opens from the keyboard too.
+  - Line paths and stations never retried after a failed first load; they
+    now retry every minute.
+  - Marker screen-reader titles kept the first stop label; they now update.
+  - Orange markers were 2.94:1 on the map (3:1 needed); now 3.23:1.
+  - Only the request that hit a 429 waited; all requests now share one wait
+    (DEC-036).
+  - Changing the line filter kept a train selected on another line.
+  - No refresh on returning to the tab.
+  - Counts showed 0 before any data; they now show "–". The status bar says
+    "rate limited" on a first-load 429.
+  - Countdowns rounded down and passed stops lingered.
+  - Map zoom still animated under reduced motion.
+
+  Open (minor, not blocking)
+  - The phone drawer does not trap focus or return it on close.
+  - Closing a popup keeps the train selected.
+  - Direction falls back to "Direction unavailable" when a trip has no headsign.
+  - The "paused more than 10 minutes" fix was checked by reading the code,
+    not by waiting 10 minutes.
+
+======================================================================
+10. SPRINT 4 AUDIT (MY COMMUTE), NOVEMBER 27-28, 2026
+======================================================================
+
+  Sprint 4 is an optional extra ("saved commutes"); R1-R10 do not depend
+  on it. Acceptance criteria C1-C10 were agreed before building.
+
+  How it was checked
+  - 26 new unit tests (69 in total), type check, lint and format.
+  - A headless browser ran each flow against the real MBTA feed, and
+    against the local stand-in API extended with the commute requests
+    (empty live predictions, HTTP 500 from the start, healthy then failing).
+  - Requests were counted over 62 s; contrast was computed for every new
+    colour pair.
+
+  Results
+  C1  Save without location: station by name, line, direction, optional
+      destination, walk, buffer, name. Saved on the real feed. VERIFIED
+  C2  Three commutes stored beforehand appeared after a fresh load. VERIFIED
+  C3  Rename, reverse (stations swap, direction flips) and delete with an
+      on-page "Keep it" confirmation. VERIFIED
+  C4  Live rows labelled LIVE; with no live predictions the rows, advice and
+      footer say SCHEDULED / "based on the timetable". VERIFIED
+  C5  15 min train, 6 walk, 3 buffer gives "Leave in 6 min" (unit test);
+      missed trains are counted ("You may miss the next 2 trains"). VERIFIED
+  C6  First-load failure explains itself and says the commute is still
+      saved; after 45 s without fresh data the countdown freezes to clock
+      times, advice is withheld and the failed refresh is named. VERIFIED
+  C7  62 s with three saved commutes: 17 requests including 5 one-time
+      loads; steady state 9 per minute (vehicles 4, alerts 1, the open
+      commute 4). Closed commutes and the timetable cost nothing while
+      live data exists. VERIFIED
+  C8  390 px phone with a saved commute opened / with its card as the
+      bottom sheet (/?commute=...); desktop stayed on the map. VERIFIED
+      (re-run after the redesign below)
+  C9  Text contrast 4.82:1 or more; input borders raised from 1.93:1 to
+      5.95:1; each departure row reads as one sentence to screen readers;
+      native radios and selects keep keyboard support. VERIFIED
+  C10 All earlier tests pass; one document load across map, Analytics, My
+      commute and back; map, lines and chart unchanged. VERIFIED
+
+  Found and fixed during the audit
+  - Saving an edit while the destination list had not loaded dropped the
+    destination. The saved destination, station and line now stay as
+    choices.
+  - "Aim for the one after" was wrong when two trains were out of reach.
+  - The leave-time box was a live region and would have been announced
+    every minute.
+  - The ribbon had no My commute link.
+
+  Open (minor)
+  - A countdown can read "9 min" while 9 minutes of walk and buffer marks
+    that train as missed: the countdown rounds, the advice rounds down.
+  - The station picker is a native list with type-to-jump, not a search box.
+  - Timetable fallback was tested with recorded data, not during a real
+    early-morning gap.
+
+  Redesign, November 28 (DEC-047, DEC-048)
+  - Review: the separate tab felt unnatural, and a typed walk time is only
+    right from one place. My Commute became a card on the map, saved from
+    the station card, and the walk can come from the rider's location.
+  - Checked in the browser on the real feed: station card -> "Save as my
+    commute" -> form in the card with the station chosen -> saved commute
+    card (?commute=), listed in the sidebar; no page errors. With location
+    refused, the card says so and uses the usual walk.
+  - 4 new unit tests for the walking estimate (73 in total).
+  - Not checked in a browser: a granted location (the test browser cannot
+    grant it). The estimate itself is unit tested; try it on a phone.
+  - Open: on a phone the ringed station can sit under the bottom sheet.
+
+  Commute focus on the map, November 28 (DEC-049, DEC-050)
+  - Stretch cutting checked against the real MBTA network for eight
+    commutes, including both Red branches, a Green branch with no
+    destination, Orange and Blue. The first version wrongly put Savin Hill
+    on the Braintree branch (parallel tracks); fixed with the branch table
+    and a regression test.
+  - In the browser (desktop and 390 px phone): opening the commute from the
+    sidebar zooms to the stretch beside or above the card, fades the rest,
+    and shows only Braintree-bound trains for Kendall -> Quincy Center.
+  - Found while checking: the advice aimed a Quincy Center rider at an
+    Ashmont train. Departures now count only trains that reach the
+    destination; the card says "toward Braintree".
+  - 10 new unit tests (83 in total).
+  - Short trips are now excluded too (DEC-051); see the re-audit below.
+
+  Re-audit before merging Sprint 4, November 28
+  - C6 re-run on the commute card with the local stand-in API: timetable
+    fallback (SCHEDULED, one timetable request only when live was empty),
+    stale data after 45 s (clock times, no advice, failure named) and a
+    first-load failure (explained, commute kept). No page errors.
+  - C7 re-run on the real feed with three saved commutes and one card open:
+    17 requests in 62 s, including 5 one-time loads; steady state 9 a
+    minute; the closed commutes and the timetable cost nothing.
+  - Short trips: 8 cases on the real network (Red both ways, Green-C,
+    Orange) all correct; 4 new unit tests (87 in total).
+  - Fixed while checking: the out-of-date banner was hidden under the card
+    on desktop (now top-left, DEC-052); the card no longer shows a data
+    source when nothing has loaded; the station card says "Loading station…"
+    instead of "Station" while names load.
+  - Open (minor): at some window sizes the card overlaps a corner of the
+    first-load error panel; its message and Retry button stay visible.
+
+======================================================================
+11. SPRINT 5 AUDIT (MBTA ALERTS), NOVEMBER 28-29, 2026
+======================================================================
+
+  Sprint 5 is part of the personal app; R1-R10 do not depend on it.
+  Acceptance criteria A1-A9 were agreed before building. Overview score
+  and "recovery not confirmed" need history (Sprint 7); elevator outages
+  and step-free preferences are left for later.
+
+  A1  Sidebar lists the 5 relevant alerts of the night (3 closures in
+      effect, 2 upcoming shutdowns), ranked by impact. VERIFIED
+  A2  The Dec 12-20 Blue shutdown is listed as upcoming with its dates and
+      Blue stays "Good service". VERIFIED (unit test and live)
+  A3  Symphony closure: card, zoom, dashed warning ring. Dec 4-7 Green
+      shutdown: track lit from North Station along all four branches to
+      the stations its header names. VERIFIED
+  A4  Prudential -> Symphony: "2 MBTA alerts affect your trip" (Symphony
+      closed; upcoming shutdown). Cleveland Circle -> Kenmore: Hawes St and
+      Summit Ave closures counted as elsewhere (the train runs through).
+      Rules unit tested and run against the real alerts. VERIFIED
+  A5  Alerts failing: sidebar and commute card say alerts are unavailable;
+      never "no disruptions". VERIFIED (local stand-in API)
+  A6  Every alert card is labelled "Official MBTA alert". VERIFIED
+  A7  62 s on the real feed: 12 requests, alerts twice (once a minute, as
+      before). VERIFIED
+  A8  Severity as symbol and text (triangle, square, diamond for
+      upcoming); alerts are buttons; long text folds behind "More
+      details". VERIFIED: keyboard only, Enter on the warning button
+      opened the list and Enter on an alert opened its card
+  A9  105 tests pass; map, commute card and line status checked in the
+      browser. VERIFIED
+
+  Found and fixed during the audit
+  - Opening an alert crashed the page (React error 300): a hook ran after
+    an early return. The linter did not catch it; its React hook rules
+    should be turned on.
+  - The status bar showed "0 alerts" when alerts were unavailable, and
+    counted upcoming ones. It now shows alerts in effect now, or "-".
+  - Alert summaries on the commute card were not clamped to two lines.
+
+  Layout change after review (DEC-056)
+  - Review: the sidebar was overcrowded, and the map showed nothing at
+    stations with alerts until one was opened.
+  - Checked in the browser on the real feed: the warning button shows "3";
+    it opens the list card (3 now, 2 upcoming); Hawes St, Summit Ave and
+    Symphony carry dashed rings with nothing open; Symphony's station card
+    lists its closure and the upcoming shutdown. No page errors.
+  - Final check before merging: 390 px phone, the warning button sits in
+    the top bar with its count and opens the list as a bottom sheet.
+
+======================================================================
+12. SPRINT 6 AUDIT (HISTORY COLLECTION), NOVEMBER 28, 2026
+======================================================================
+
+  Sprint 6 is part of the personal app; R1-R10 do not depend on it.
+  Collector: https://enroute-collector.enroute-collector.workers.dev
+  (Cloudflare Worker, every minute, D1 database; DEC-057, DEC-058).
+
+  H1  Runs every minute with the site closed: 1:58:23, 1:59:22, 2:00:22 ...
+      2:04:22, then 2:19:14, 2:20:14, 2:21:14 (Boston), all successful,
+      19 to 14 trains each at that hour. VERIFIED
+  H2  No duplicates: 107 raw rows, 107 unique (vehicle, source time)
+      keys; repeat fetches add only new reports. Unit tests. VERIFIED
+  H3  Real stop test: the schedule was removed and restored. Exactly one
+      gap was recorded, 2:04:22-2:19:15 (14.9 min), from the last run
+      before the stop to the first after it; nothing filled in. A failed
+      run (unreachable MBTA, local test) left the last success alone and
+      the next good run recorded the gap (08, F9). VERIFIED
+  H4  Older reports never replace newer current state. Unit test and SQL
+      condition. VERIFIED (by test)
+  H5  Raw positions older than 14 days are deleted each run. Unit test of
+      the cut-off; deletion on real data shows only after 14 days.
+  H6  Analytics History panel on the real collector: "Collecting data
+      since Nov 28, 1:58 AM", runs in 24 h, gaps. VERIFIED
+  H7  The MBTA key is a Cloudflare secret. A search of every unpushed
+      commit, all project files and the built site for anything shaped
+      like a key found none; the site's bundle has no key header. VERIFIED
+  H8  GET /status reports health (ok, degraded, down), last run, last
+      success, runs in 24 h and gaps; seen going down -> ok -> down -> ok
+      in local tests. VERIFIED
+  H9  With the collector unreachable, Analytics says history is
+      unavailable and everything else works; the history code loads only
+      with Analytics. 105 site tests and 9 collector tests pass. VERIFIED
+
+  Found during the audit
+  - Cloudflare applies schedule changes after about 4 to 6 minutes (the
+    first deploy, the stop and the restart). The recorded gap shows the
+    real outage, not the intended one, which is correct.
+  - Analytics showed upcoming alerts unlabelled; they now carry
+    "Upcoming" and their dates.
+
+======================================================================
+13. SPRINT 7 AUDIT (BASELINES FROM MBTA HISTORY), NOVEMBER 28, 2026
+======================================================================
+
+  Sprint 7 steps a-d of DEC-059; scores (step e) follow. Personal app;
+  R1-R10 do not depend on it.
+
+  Step a (sources): MBTA LAMP daily Parquet files exist for every service
+  date from 2019-09-15 to the day before, about 1.6 MB each, with actual
+  and scheduled headways, travel and dwell times per stop. The Open Data
+  Portal CSVs are monthly; the MBTA Performance API was retired in May 2024.
+
+  B1  56 days imported (Oct 3 - Nov 27), 2,160,710 stop events -> 538
+      headway rows and 272 train rows, with a source row. Figures match the
+      live map: weekday 11 p.m. Red 15 and Green 44 typical, 16 and 48 seen
+      live on Friday at 11:45 p.m. VERIFIED (local database)
+  B2  Three imports give identical data; loading the file twice leaves the
+      same 538 + 272 + 1 rows. VERIFIED
+  B3  Reliability defined, labelled as EnRoute's measure and unit tested
+      (a gap exactly 2 minutes late counts; 4 minutes late does not). VERIFIED
+  B4  Analytics "Usually" column with its source note; no figure on fewer
+      than 3 days; no flag on fewer than 4 typical trains. VERIFIED (local)
+  B5  Reliability by hour per line, weekdays / Saturdays / Sundays, with a
+      table for screen readers; hours under 50 gaps left out. VERIFIED (local)
+  B6  Every baseline is shown with "MBTA LAMP data, Oct 3 - Nov 27";
+      "collecting since" stays the collector's date. VERIFIED
+  B7  Baselines come from the collector (111 KB, cached an hour, read only
+      by Analytics); no new MBTA requests from the browser. VERIFIED
+  B8  113 site tests and 17 collector tests pass; without baselines,
+      Analytics says so and the rest works. VERIFIED (by test and code)
+
+  Found and fixed during the audit
+  - Reliability at 3-4 a.m. swung between 0% and 100% on a handful of gaps.
+  - At 2:37 a.m. the table flagged Red "fewer than usual" (0 against 2):
+    normal end of service, not a shortfall.
+
+  Known limits
+  - Green's figures cover all its stops: long gaps on the branches, short
+    ones where they merge downtown.
+  - The 8 weeks include Thanksgiving and Black Friday, which ran holiday
+    schedules; holidays are not yet separated from ordinary days.
+  - The import is run by hand; a daily refresh is for later.
+
+======================================================================
+14. SPRINT 7 STEP E AUDIT (EXPERIMENTAL CHAOS SCORE), NOVEMBER 28, 2026
+======================================================================
+
+  Step e of DEC-059: model C-0.1 (DEC-062) for each line, the whole
+  subway and each saved commute. Personal app; R1-R10 do not depend on
+  it. Labelled experimental: 03 section 8 steps 4-6 are not done.
+
+  Steps a-d were found not deployed at the start of this work (the live
+  collector answered /baselines with HTTP 404). Migration 0002 applied,
+  baselines loaded (538 + 272 + 1 rows, as B1) and the collector
+  redeployed: /baselines HTTP 200, 113,774 bytes. VERIFIED (live)
+
+  S1  The collector serves live gaps between trains (/live-headways):
+      HTTP 200, about 5 KB, 0.27 s; every line and direction had 44-255
+      gaps in the last 30 minutes. VERIFIED (live)
+  S2  Live and historical waits agree on the same definition: Saturday
+      10 a.m., Red direction 0 expected wait 4.9 min live and 4.9 min in
+      LAMP; median gaps Blue 7.5 / 7.5 min. VERIFIED (live)
+  S3  Both sides measure the same stops: terminal tracks and each trip's
+      first stop are left out, live and in LAMP. Before, Orange read an
+      8.7 min wait against 4.3 usual (38, "Minor chaos") from 36-39 min
+      "gaps" at the Oak Grove and Forest Hills tracks; after, 4.1-4.3
+      against 4.3. In LAMP these were 1.6% (tracks) and 3.7% (first
+      stops) of headway rows: 538 -> 527 headway rows, usual waits moved
+      0.9% on average, train rows byte-identical. VERIFIED (live, tests)
+  S4  One stray gap cannot swing a line: gaps are capped at 3 times the
+      usual 90th-percentile gap on both sides (a 90-minute Green gap
+      among about 237 was seen live). VERIFIED (tests)
+  S5  03 section 12: with alerts unavailable the score is Unknown, never
+      Smooth; an active suspension holds 60 even with live gaps missing;
+      three alerts for one incident score as one; every score opens its
+      scope, factors (weight, value, status, what was seen), newest
+      input and computation time, confidence and model version, and is
+      labelled experimental. VERIFIED (tests, UI)
+  S6  03 section 9 behaviour: regular service Smooth; bunching with no
+      alert leaves Smooth; whole-line suspension High; one suspended
+      line does not make the network critical; closures on every line
+      do; gaps persisting after an alert ends are not Smooth; a
+      disruption elsewhere on a commute's line has limited impact; the
+      other direction does not raise a commute. VERIFIED (tests)
+  S7  Missing data: travel time is named as not measured and every score
+      is provisional over the 80% measured; under half measured is
+      Unknown; a collector silent over 5 minutes leaves the waiting
+      factors unmeasured, never good. VERIFIED (tests)
+  S8  The live query uses the new vehicle_obs_updated index (query plan:
+      SEARCH ... USING INDEX): about 15,000 rows per calculation, at
+      most once a minute per Worker instance, however much of the 14
+      days is stored. VERIFIED (live). Superseded the same day: the
+      writes, not these reads, broke the free plan; /live-headways now
+      reads 1 row (section 15, DEC-064).
+  S9  Analytics shows the whole subway and each line; the commute card
+      shows its score collapsed under the departures. Bands are in words,
+      not colour alone. Live, Saturday 10:40 a.m.: whole subway 2, lines
+      0-4, all Smooth. VERIFIED (headless Chrome, 1280 and 520 px)
+  S10 31 collector and 142 site tests pass; build, oxlint and Prettier
+      clean. VERIFIED
+
+  Found and fixed during the audit
+  - Terminal tracks and layover at first stops read as 30-40 minute gaps
+    (S3).
+  - A single stray gap nearly doubled a line's expected wait (S4).
+  - A station closure counted as if the whole line were disrupted:
+    Symphony, closed until 2029, held Green at 18. Closures that trains
+    run through now count a quarter on a line, in full at a commute's
+    own station (03 section 2, coverage as an exposure modifier).
+  - The LAMP index already listed today's partial file (6,516 rows
+    against about 38,000), which would have shifted the window to Oct 4 -
+    Nov 28 and pulled figures down; the import now takes finished
+    service days only.
+
+  Known limits
+  - Every weight, scale (twice the usual wait = 100, half the trains =
+    100), the cap of 3, the floor of 60 and the station share of 1/4 are
+    proposals. Severe bunching with no alert reaches only "Minor chaos"
+    (wait +46% gives about 21): a calibration question, left as is.
+  - Excess travel time is not measured; a commute's availability uses
+    the whole line's train count.
+  - Gaps are timed to the minute of collection, and cover the last 30
+    minutes: a sudden stoppage shows once stops wait longer than their
+    usual 90th-percentile gap.
+  - Scores are computed in the browser and not stored, so there is no
+    score history to calibrate against yet.
+  - Not built from the Sprint 7 description: prediction-accuracy
+    evaluation and detected irregularities as their own feature.
+  - The baselines still include Thanksgiving and Black Friday.
+
+======================================================================
+15. COLLECTOR WITHIN THE FREE D1 PLAN, NOVEMBER 28, 2026
+======================================================================
+
+  What happened: from 16:11 UTC D1 refused the collector's writes (the
+  free plan's daily limit); runs failed and /status went "down". Reads
+  kept working. Cloudflare's per-query figures (wrangler d1 insights, 1
+  day; they read analytics, not the database):
+
+    rows written  121,861  vehicle_obs inserts (row + 4 index entries)
+                   37,170  building the step e index (0003), run twice
+                   21,748  vehicle_current upserts
+                  ~2,800   runs, meta, alerts
+                 ~183,000  in about ten hours; the limit is 100,000 a day
+    rows read     ~1.04 million over the day (limit 5 million): the
+                  /live-headways query 654,556 (15,222 a call, 43 calls),
+                  ad-hoc audit queries most of the rest
+
+  So the Sprint 6 design could not fit the free plan at any traffic:
+  about 190 rows written per run, about 270,000 a day. Step e brought
+  the limit forward by a few hours; it did not cause it. My first guess
+  (reads from /live-headways) was wrong, and was checked before acting.
+
+  The change (DEC-064): one position_batches row per run with that run's
+  new reports, one collector_state row (current state, recent source
+  times, two hours of arrivals), runs and last_success_at.
+
+  D1 budget after the change (per day, free plan limits in brackets)
+    writes per run   4 in the run's batch (D1's own count, local runs:
+                     "66 new reports, 4 rows written") + 3 for the runs
+                     row (insights: 3 per insert) = 7; about 10,100 a day
+                     plus alert versions (~20) [100,000]. VERIFIED (local);
+                     production figure to be read from insights after
+                     deploy
+    reads per run    about 7 (meta, state, runs, the delete by key)
+    /live-headways   1 row a call (was 15,222); cached 30 s per instance
+    /baselines       about 800 rows a call; cached an hour per instance
+    /status          about 1,470 rows a call (the 24-hour run count);
+                     cached 30 s per instance. The site asks every 5
+                     minutes, so one tab open all day reads about 0.42
+                     million: a dozen tabs open all day would reach the
+                     5 million limit. Known limit, below.
+    storage          a batch row averages 6.3 KB (65 reports, local);
+                     14 days stays near 130 MB [500 MB per database]
+
+  V1  Same live gaps as before on production data. The 11,499 raw rows
+      of the three hours before the outage (13:11-16:11 UTC), replayed
+      through the new state, against the old code's /live-headways
+      answer for 16:11: 7 of 8 line-directions identical (gaps and open
+      gaps); Green direction 1 has 222 gaps against 220. Every
+      differing arrival is explained: 2 old double counts (a train's
+      label flipping Green-B / Green-C at one stop, read as a second
+      train a minute later), 4 arrivals of a reused trip id's second run
+      (trip 77656225: G-10059 to 15:42, then G-10127 from Riverside at
+      15:55) the old query folded into the first, and 24 arrivals just
+      inside the two-hour edge that the old query misread as layover
+      (none in the 30-minute window). A one-off check, not kept as a
+      test: it reads the downloaded rows. VERIFIED (production data)
+  V2  Same live gaps as the old SQL on simulated service: 8 seeds, three
+      lines (one starting at a platform, as Orange at Oak Grove), repeated
+      reports, missed runs, checked every 20 minutes. Breaking the "first
+      report" rule or the layover rule fails them. VERIFIED (tests,
+      deliberate faults)
+  V3  Migration 0004 on a copy of those production rows: 181 runs became
+      181 batch rows holding all 11,499 reports; none missing, none
+      added, values equal (compared through position_reports). VERIFIED
+      (local D1)
+  V4  07 section 5 still holds: a report fetched again, replayed or
+      repeated within a batch is stored once (H2); an older report is
+      stored but never replaces the current state (H4); vehicles unheard
+      for a day are dropped; the state is not changed in place. VERIFIED
+      (tests)
+  V5  Live gaps never span a collection gap: after more than 2.5 minutes
+      without a run, arrivals start again. Seen on the local collector:
+      rebuilt from stored batches across the 16:11-17:49 outage, its
+      oldest arrival is 17:49 and no stop reads ~100 minutes since its
+      last train. Before this fix, the old code would have shown every
+      line at its worst when collection resumed tonight. VERIFIED
+      (local, tests)
+  V6  A missing or unreadable state (first run after the migration, a
+      version change) is rebuilt from the last two hours of batches,
+      about 120 rows read; replaying stored batches gives the same live
+      gaps as running live. VERIFIED (local, tests)
+  V7  The new collector runs against the real MBTA locally every minute:
+      80-81 trains, 58-80 new reports a run, 4 rows written per batch;
+      /status, /baselines and /live-headways answer. VERIFIED (local)
+  V8  57 collector tests (was 31) pass. VERIFIED. The site's typecheck
+      was first reported as passing through "npm run typecheck", a
+      script the site does not have (it failed silently); checked
+      properly with tsc -b in section 16.
+
+  Found and fixed during the audit
+  - Coupled cars (G-10106 with G-10102 on trip 77655752) and Green-B /
+    Green-C label flips each produced a second "arrival" a minute after
+    the first: false 10-60 second gaps in the live figures.
+  - The MBTA reuses some trip ids for a second run; the second train's
+    arrivals were folded into the first's.
+  - Arrivals before a collection outage were compared with trains after
+    it (in the old code too).
+
+  Rollout, once D1 accepts writes again (00:00 UTC, 7 p.m. Boston). Not
+  done yet; the old collector resumes by itself then and would reach the
+  limit again after about ten hours.
+    1. npx wrangler d1 migrations apply enroute-history --remote
+       (0003 is applied; 0004 copies about 700 rows; 0005 drops the old
+       tables. If 0005 is refused, it can wait: nothing reads them.)
+    2. npx wrangler deploy, straight after (a run between the two fails
+       and is recorded as a gap only if it lasts over 2.5 minutes).
+    3. Check: /status ok; /live-headways fills over 30 minutes; next
+       day, wrangler d1 insights shows about 7 rows written per run.
+
+  Known limits
+  - /status costs about 1,470 rows a call; a busy site would need a
+    cheaper 24-hour run count (for example, hourly counts).
+  - Repeats are recognised against each vehicle's last 10 source times
+    (about 10 minutes), not all 14 days; replaying an old batch would
+    store it again. Nothing replays batches.
+  - Two runs overlapping (a slow run past the next minute) could each
+    start from the same state; the later write wins and the earlier
+    run's arrivals are lost. Runs take under a second.
+  - For about 30 minutes after any collection gap the waiting factors
+    have too few gaps and are shown as not measured.
+
+======================================================================
+16. COMMUTES THAT CHANGE TRAINS; SIDEBAR CHAOS SCORE, NOVEMBER 28, 2026
+======================================================================
+
+  DEC-065 and DEC-066. Personal app; R1-R10 do not depend on them.
+
+  T1  A commute can change trains up to twice. Live, Saturday 1:28 p.m.,
+      Kendall/MIT -> Park Street (Red) -> Blandford Street (Green B,
+      3 min to change): "Leave in 3 min" for the 1:40 p.m. Red Line
+      train; "Your Red line train reaches Park Street at about 1:43 PM.
+      You can make the 1:54 PM train, with 8 min to spare"; the B branch
+      list starts at that train. The map lights Kendall -> Park Street
+      red and Park Street -> Blandford green and shows only trains of
+      either leg; the sidebar entry reads "Kendall/MIT -> Blandford
+      Street · 1 change" with a red and green edge. VERIFIED (headless
+      Chrome, live MBTA data)
+  T2  The connection uses the MBTA's prediction for that very trip at the
+      change station and the change time; none is guessed for a
+      timetable train or one with no prediction there; a second change
+      chains from the connecting train. VERIFIED (tests)
+  T3  Stored commutes: old ones (no changes) load unchanged under the
+      same storage key; a malformed change drops the commute; a change
+      needs a stop to get off at on every leg; reversing runs the legs
+      backwards with each change time kept at its station, and
+      reversing twice gives the commute back. VERIFIED (tests)
+  T4  Alerts across legs: one on the stretch after the change affects
+      the trip; one on the first line beyond the change is elsewhere on
+      the route; a closure of the change station affects both legs.
+      VERIFIED (tests)
+  T5  The form, rendered and filled in (Testing Library, jsdom): Kendall
+      -> Park Street, "+ Add a change at Park Street", Green Line B
+      toward Boston College to Blandford Street, 4 min, saves exactly
+      that; an unfinished change is refused and named; changing the
+      first stop clears the changes after it; editing shows a saved
+      change and removing it saves one route. VERIFIED (tests)
+  T6  Requests: later legs every 30 s, so one change costs 8 a minute
+      (was 4), two changes 12; with the map's 5, within the anonymous
+      20. VERIFIED (code)
+  T7  Sidebar Chaos Score (DEC-066): "2/100 Smooth" in green under the
+      line status, "Experimental, provisional", opening the Chaos section
+      of Analytics with the line filter kept; "Not enough live data yet"
+      when UNKNOWN, as on the stalled production collector. Band colours
+      are 5:1 or better on every background. VERIFIED (tests, headless
+      Chrome at 1280 px)
+  T8  168 site tests (was 142) and 57 collector tests pass; tsc -b,
+      oxlint (one warning, in routes.tsx, older than this work), Prettier
+      and the build are clean. The main bundle is 626 kB against 613 kB
+      at the last commit (+3.3 kB compressed); Vite's 500 kB warning was
+      already showing. VERIFIED
+
+  Found during the audit
+  - "npm run typecheck" does not exist in web/ and failed silently, so
+    earlier site "typecheck passes" reports in this session were not
+    real checks. tsc -b then found one error (a missing type import, in
+    this work) and nothing else.
+  - The site's tests only ran *.test.ts; component tests (*.test.tsx,
+    jsdom per file) now run too.
+
+  Known limits
+  - The leave-time advice is for the first train only; it does not
+    hold the rider back for a better connection.
+  - Arrival at the final destination is not shown (it would cost
+    another request a minute per commute).
+  - The Chaos Score is per leg, not one score for the journey.
+
+======================================================================
+17. SPRINT 7 CLOSE-OUT, NOVEMBER 28, 2026
+======================================================================
+
+  Built: steps a-e of DEC-059 (sections 13-14), the collector within
+  the free D1 plan (section 15), commutes that change trains and the
+  sidebar Chaos Score (section 16).
+
+  Rolled out November 29 (00:39 UTC), after D1 accepted writes again:
+  migrations 0004 and 0005 applied, all 23,464 stored reports copied,
+  the new collector deployed. Checked: 1,262 of 1,263 runs since then
+  succeeded (the one failure was the old code running between the
+  migration and the deploy); D1 statistics for the day show 7 rows
+  written per run, about 10,100 a day against the free 100,000, as
+  estimated in section 15. Live gaps filled on every line; the Blue
+  Line was thin that evening because of a real MBTA shuttle. PR #9
+  merged into main. VERIFIED
+
+  Considered for future expansion (DEC-067), in order: an hourly score
+  history, score calibration, prediction-accuracy evaluation (part of
+  this sprint's headline), detected irregularities as their own
+  feature; then Sprints 8-9 (DEC-063).
+
+  Final checks before pushing: 168 site tests and 57 collector tests
+  pass; tsc -b and the collector's tsc, oxlint (the one older warning),
+  Prettier and the build are clean; no credentials in the diff.

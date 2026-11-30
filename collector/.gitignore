@@ -1,0 +1,7 @@
+node_modules/
+.wrangler/
+.dev.vars
+*.log
+wrangler.pause.toml
+.lamp-cache/
+baselines.sql
