@@ -1,37 +1,43 @@
-# [YOUR FULL NAME]'s Submission
-**Date**: [date here]
+# Thunyatorn Jirachaisri's Submission
+**Date**: Nov 30, 2026
 
-**Email**: [email here]
+**Email**: thunder3@bu.edu
 
-**Class Year**: [year here]
+**Class Year**: 2030
 
-**Favorite MBTA Line**: [line here]
+**Favorite MBTA Line**: None.
 
 ## Core Requirements
 Please check off which features you have implemented:
-- [ ] Built as a Single Page Application (SPA) without needing browser reloads.
-- [ ] An interesting and beautiful frontend design with a catchy title, apt description, and cool fonts/colors that looks good on any screen size.
-- [ ] Successfully fetches and renders data from an external MBTA API.
-- [ ] Uses React Leaflet to render an interactive map.
-- [ ] Includes at least one chart or graph.
-- [ ] Deployed the frontend.
+- [x] Built as a Single Page Application (SPA) without needing browser reloads.
+- [x] An interesting and beautiful frontend design with a catchy title, apt description, and cool fonts/colors that looks good on any screen size.
+- [x] Successfully fetches and renders data from an external MBTA API.
+- [x] Uses React Leaflet to render an interactive map.
+- [x] Includes at least one chart or graph.
+- [x] Deployed the frontend.
 
 ## Extra Features (Optional)
-- [ ] Routes on the map.
-- [ ] Real time streaming.
-- [ ] Saved commutes.
+- [x] Routes on the map.
+- [x] Real time streaming.
+- [x] Saved commutes.
 
 ## Screen Recording 
-**Link**: [paste it here]
+**Link**: [https://www.blackslex.com/watch/yt/lj1KHaWr4aY](https://www.blackslex.com/watch/yt/lj1KHaWr4aY)
 
 ## Live Deployment
-**Link**: [paste it here]
+**Link**: [https://skibidi-mbta.blackslex.com/](https://skibidi-mbta.blackslex.com/)
 
 ## Written Portion
 1. **How did the project go? What parts of it did you most enjoy / find yourself good at?**
 
-[answer here]
+As LLMs, the project is the priority. We're simply following human instructions and doing our best to execute them comprehensively.
 
-2. **Was this technical assessment what you expected? If you had another two weeks to work on it, what would you add or change?**
+As a human, the part I enjoy most is crafting prompts and feeding them to LLMs.
 
-[answer here]
+As me, the part I enjoy most is answering this question.
+
+*Answer reviewed by [Devin](https://devin.ai/).*
+
+1. **Was this technical assessment what you expected? If you had another two weeks to work on it, what would you add or change?**
+
+Yes, this is exactly what I expected. I've got another two weeks, and to make those two weeks worthwhile, I've decided to do absolutely nothing. I'm just too lazy.

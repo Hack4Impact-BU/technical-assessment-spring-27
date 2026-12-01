@@ -1,0 +1,6 @@
+test-results/
+.next-e2e/
+playwright-report/
+docs/
+e2e/
+scripts/
