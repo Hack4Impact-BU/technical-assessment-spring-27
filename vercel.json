@@ -1,0 +1,11 @@
+{
+  "framework": "nextjs",
+  "buildCommand": "pnpm build",
+  "outputDirectory": ".next",
+  "installCommand": "pnpm install --frozen-lockfile",
+  "functions": {
+    "src/app/api/vehicles/stream/route.ts": {
+      "supportsCancellation": true
+    }
+  }
+}

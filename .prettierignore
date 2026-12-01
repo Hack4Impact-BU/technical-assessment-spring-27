@@ -1,0 +1,13 @@
+node_modules
+dist
+.next
+.next-e2e
+out
+next-env.d.ts
+pnpm-lock.yaml
+README.md
+pr_template.md
+src/data/route-shapes.snapshot.json
+test-results
+playwright-report
+.vercel

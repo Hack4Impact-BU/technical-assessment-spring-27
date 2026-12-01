@@ -46,3 +46,12 @@ You are welcome to use LLMs to help you with anything you need for this project.
 
 ## Good Luck!
 I'm really excited to see what you produce! Try your best with it and don't worry if you can't figure out everything. Submit whatever you have as a PR following the template in [pr_template.md](pr_template.md). I hope you enjoy working on this and feel proud enough of it to use it as a project or a demo of your abilities on your portfolio :)
+
+
+---
+
+## Implemented dashboard
+
+**[Open](https://skibidi-mbta.blackslex.com/)**
+
+Built with Next.js, React, and TypeScript. Run locally with `pnpm install --frozen-lockfile` and `pnpm dev`. To enable live streaming, add `MBTA_API_KEY` to `.env.local`.
